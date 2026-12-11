@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공주정보고 3학년 바이브 코딩 캠프 | 실습 프롬프트 허브</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard / Inter 폰트 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 배경 애니메이션 메쉬 그라데이션 오브 */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: -1;
+            opacity: 0.55;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        .orb-1 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 100%);
+            top: -100px;
+            left: -100px;
+        }
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, #8b5cf6 0%, #6d28d9 100%);
+            bottom: -80px;
+            right: -60px;
+            animation-delay: -5s;
+        }
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #10b981 0%, #047857 100%);
+            top: 40%;
+            left: 55%;
+            opacity: 0.3;
+            animation-delay: -9s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 25px) scale(1.08); }
+        }
+
+        /* 글래스모피즘 핵심 스타일 */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: translateY(-4px);
+            box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-prompt-box {
+            background: rgba(10, 15, 28, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* 탭 전환 애니메이션 */
+        .fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- 배경 글로우 오브 -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 min-h-screen flex flex-col justify-between">
+        
+        <div>
+            <!-- 상단 헤더 영역 -->
+            <header class="glass-panel rounded-3xl p-5 sm:p-7 mb-6 sm:mb-8 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-indigo-300 mb-3">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <span>2026. 12. 21(월) ~ 12. 23(수) · 3일간 집중 캠프</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                            공주정보고 3학년 <span class="bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">바이브 코딩 캠프</span>
+                        </h1>
+                        <p class="mt-2 text-sm sm:text-base text-slate-300">
+                            우리 학과와 실습 일차를 선택하고, AI 코딩 도구에 바로 붙여넣을 수 있는 실습 프롬프트를 원클릭으로 복사하세요.
+                        </p>
+                    </div>
+
+                    <!-- 홈으로 버튼 (학과 선택 후 표시) -->
+                    <div id="header-actions" class="hidden shrink-0">
+                        <button onclick="goHome()" class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition active:scale-95">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                            <span>전체 학과 보기</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 뷰 1: 첫 화면 (학과 선택 카드 그리드) -->
+            <main id="home-view" class="fade-in">
+                <div class="flex items-center justify-between mb-4 px-1">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+                        <span>실습할 학과를 선택하세요</span>
+                    </h2>
+                    <span class="text-xs sm:text-sm text-slate-400">총 3개 학과 · 9개 실습 프롬프트</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                    <!-- 보건간호과 카드 -->
+                    <button onclick="selectDepartment('nursing')" class="glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-emerald-400/60">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-13 h-13 p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="heart-pulse" class="w-7 h-7"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    1~3일차 제공
+                                </span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white mb-2 group-hover:text-emerald-300 transition-colors">
+                                보건간호과
+                            </h3>
+                            <p class="text-sm font-medium text-emerald-200/90 mb-3">
+                                공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                                복약 스케줄 등록, 건강 수치(혈압·혈당·체온) 연계 가이드, 다제약물 주의사항 및 고령층 친화 리포트 웹앱을 단계별로 구현합니다.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-emerald-300">
+                            <span>프롬프트 열기</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1.5 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- 경영정보과 카드 -->
+                    <button onclick="selectDepartment('business')" class="glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-13 h-13 p-3.5 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-300 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="compass" class="w-7 h-7"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                                    1~3일차 제공
+                                </span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white mb-2 group-hover:text-sky-300 transition-colors">
+                                경영정보과
+                            </h3>
+                            <p class="text-sm font-medium text-sky-200/90 mb-3">
+                                관광 데이터 분석 기반 신규 관광 상품 안내 웹앱
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                                트렌드 소구 포인트, 추천 코스 탐색, 방문객 유형별 필터, 실시간 예상 비용 계산기 및 가상 예약 관리 시스템을 구축합니다.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-sky-300">
+                            <span>프롬프트 열기</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1.5 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- 소방안전과 카드 -->
+                    <button onclick="selectDepartment('fire')" class="glass-card rounded-3xl p-6 text-left flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-rose-400/60">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-13 h-13 p-3.5 rounded-2xl bg-rose-500/20 border border-rose-400/30 text-rose-300 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="flame" class="w-7 h-7"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                    1~3일차 제공
+                                </span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white mb-2 group-hover:text-rose-300 transition-colors">
+                                소방안전과
+                            </h3>
+                            <p class="text-sm font-medium text-rose-200/90 mb-3">
+                                IoT·AI 스마트 화재예방 통합 관제 시스템
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                                온도·연기·가스 복합 센서 모니터링, 단계별 경보 및 설비 자동 연동, 피난 유도 안내 및 실무형 R형 수신기 관제 대시보드를 만듭니다.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-sm font-semibold text-rose-300">
+                            <span>프롬프트 열기</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1.5 transition-transform"></i>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- 간단한 사용 팁 배너 -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 text-xs sm:text-sm text-slate-300">
+                    <div class="p-2 rounded-xl bg-indigo-500/20 text-indigo-300 shrink-0">
+                        <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                    </div>
+                    <p class="leading-relaxed">
+                        <strong class="text-white">바이브 코딩 실습 팁:</strong> 1일차 기본 프로토타입을 먼저 생성한 뒤, 결과물을 확인하고 2일차·3일차 프롬프트를 차례대로 이어서 요청하면 더욱 완성도 높은 웹앱을 만들 수 있습니다.
+                    </p>
+                </div>
+            </main>
+
+            <!-- 뷰 2: 학과별 일차 선택 및 프롬프트 뷰어 -->
+            <section id="detail-view" class="hidden fade-in">
+                <div class="glass-panel rounded-3xl p-5 sm:p-8">
+                    <!-- 상단 학과 전환 바 & 현재 학과 정보 -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                        <div class="flex items-start sm:items-center gap-3.5">
+                            <div id="dept-icon-box" class="p-3.5 rounded-2xl border shrink-0">
+                                <!-- JS로 아이콘 삽입 -->
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 id="dept-title" class="text-xl sm:text-2xl font-bold text-white">학과명</h2>
+                                    <span id="dept-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border">3학년 바이브 코딩</span>
+                                </div>
+                                <p id="dept-project" class="text-sm sm:text-base text-slate-300 mt-1">프로젝트 주제</p>
+                            </div>
+                        </div>
+
+                        <!-- 빠른 학과 전환 필 버튼 -->
+                        <div class="flex items-center gap-1.5 bg-black/30 p-1.5 rounded-2xl border border-white/10 self-start lg:self-auto overflow-x-auto max-w-full">
+                            <button onclick="selectDepartment('nursing')" id="switch-nursing" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap">
+                                보건간호과
+                            </button>
+                            <button onclick="selectDepartment('business')" id="switch-business" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap">
+                                경영정보과
+                            </button>
+                            <button onclick="selectDepartment('fire')" id="switch-fire" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap">
+                                소방안전과
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 일차별 탭 선택 버튼 -->
+                    <div class="mt-6">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                            실습 일차 선택 (클릭하여 전환)
+                        </label>
+                        <div class="grid grid-cols-3 gap-2.5 sm:gap-4" role="tablist">
+                            <button onclick="selectDay(1)" id="day-tab-1" class="py-3 sm:py-3.5 px-3 sm:px-5 rounded-2xl border text-center transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 font-bold text-sm sm:text-base">
+                                <span class="px-2 py-0.5 rounded-lg bg-white/10 text-xs">12/21</span>
+                                <span>1일차 기초</span>
+                            </button>
+                            <button onclick="selectDay(2)" id="day-tab-2" class="py-3 sm:py-3.5 px-3 sm:px-5 rounded-2xl border text-center transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 font-bold text-sm sm:text-base">
+                                <span class="px-2 py-0.5 rounded-lg bg-white/10 text-xs">12/22</span>
+                                <span>2일차 고도화</span>
+                            </button>
+                            <button onclick="selectDay(3)" id="day-tab-3" class="py-3 sm:py-3.5 px-3 sm:px-5 rounded-2xl border text-center transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 font-bold text-sm sm:text-base">
+                                <span class="px-2 py-0.5 rounded-lg bg-white/10 text-xs">12/23</span>
+                                <span>3일차 완성형</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 일차별 목표 요약 & 상단 복사 버튼 -->
+                    <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-semibold text-indigo-300 mb-1">
+                                <i data-lucide="target" class="w-4 h-4"></i>
+                                <span id="day-subtitle">1일차 실습 목표</span>
+                            </div>
+                            <p id="day-goal" class="text-sm sm:text-base text-white font-medium">
+                                핵심 화면 레이아웃과 기본 동작 프로토타입 구축
+                            </p>
+                        </div>
+
+                        <button onclick="copyPrompt()" id="copy-btn-top" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span id="copy-btn-top-text">프롬프트 복사하기</span>
+                        </button>
+                    </div>
+
+                    <!-- 프롬프트 본문 박스 -->
+                    <div class="mt-5 relative">
+                        <div class="flex items-center justify-between px-4 py-2.5 rounded-t-2xl bg-white/10 border-x border-t border-white/15 text-xs text-slate-300">
+                            <span id="prompt-filename" class="font-mono truncate max-w-[70%]">[1일차] 프롬프트.txt</span>
+                            <span id="prompt-char-count" class="text-slate-400">0자</span>
+                        </div>
+                        <div class="glass-prompt-box rounded-b-2xl p-4 sm:p-6 max-h-[55vh] overflow-y-auto">
+                            <pre id="prompt-content" class="whitespace-pre-wrap break-words text-sm sm:text-[15px] leading-relaxed text-slate-100 font-sans select-all"></pre>
+                        </div>
+                    </div>
+
+                    <!-- 하단 액션 바 (모바일에서 스크롤 후 바로 복사하기 편리하도록 배치) -->
+                    <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <button onclick="goHome()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/15 text-sm font-medium text-slate-300 hover:text-white transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>다른 학과 선택</span>
+                        </button>
+
+                        <button onclick="copyPrompt()" id="copy-btn-bottom" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer">
+                            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                            <span id="copy-btn-bottom-text">프롬프트 전체 복사</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 푸터 -->
+        <footer class="mt-10 text-center text-xs sm:text-sm text-slate-400 pb-4">
+            <p>© 2026 공주정보고등학교 3학년 바이브 코딩 캠프 · 학생 실습 지원 웹앱</p>
+        </footer>
+    </div>
+
+    <!-- 복사 완료 토스트 알림 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="glass-panel px-5 py-3.5 rounded-2xl border border-emerald-400/40 bg-slate-900/90 shadow-2xl flex items-center gap-3 text-white">
+            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-4 h-4"></i>
+            </div>
+            <div>
+                <p id="toast-title" class="text-sm font-bold text-white">클립보드에 복사되었습니다!</p>
+                <p id="toast-desc" class="text-xs text-slate-300">AI 채팅창에 붙여넣기(Ctrl+V) 하세요.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 숨겨진 복사용 textarea (iFrame 및 모바일 호환용) -->
+    <textarea id="clipboard-helper" class="fixed -left-[9999px] top-0 opacity-0" aria-hidden="true"></textarea>
+
+    <script>
+        // 학과별·일차별 실습 프롬프트 데이터베이스
+        const CAMP_DATA = {
+            nursing: {
+                name: '보건간호과',
+                project: '공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱',
+                icon: 'heart-pulse',
+                theme: {
+                    iconBg: 'bg-emerald-500/20 border-emerald-400/30 text-emerald-300',
+                    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                    activeTab: 'bg-emerald-500/25 border-emerald-400 text-white shadow-lg shadow-emerald-500/20',
+                    switchActive: 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40'
+                },
+                days: {
+                    1: {
+                        subtitle: '1일차 (12/21) · 기본 프로토타입 구축',
+                        goal: '복약 스케줄 등록, 시간 알림 테스트, 기본 약물 관리 카드 UI 구현',
+                        filename: '[1일차]공주정보고_3학년_보건간호과_바이브코딩-1일차용 프롬프트.txt',
+                        prompt: `너는 보건간호 전공 고등학생을 돕는 친절한 웹앱 개발 코치야.
+공주정보고 3학년 보건간호과 '공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱' 1일차 기본 프로토타입을 단일 HTML 파일(HTML/CSS/JS 포함)로 만들어줘.
+
+[필수 기능]
+1. 상단 헤더: 서비스명, 대상자 안내 배지(예: 고령층 / 만성질환자 / 공주시민), 오늘의 복약 알림 현황(예: 예정 / 완료)을 표시해줘.
+2. 복약 스케줄 등록 패널:
+  - 약물명, 복용 시간(예: 아침 08:00, 점심 12:30, 저녁 18:30, 취침 전 22:00), 복용량/복용법(예: 식후 30분 1정), 대상/질환 메모를 입력해 목록에 추가할 수 있게 해줘.
+  - 바로 테스트할 수 있도록 기본 샘플 약물(예: 혈압약, 당뇨약, 고지혈증약)을 미리 넣어주고, '초기화' 버튼도 넣어줘.
+3. 복약 시간 알림 및 오늘의 스케줄 대시보드:
+  - 등록된 복약 일정을 시간대별로 보여주고, '지금 알림 테스트' 버튼으로 복약 알림 배너/메시지를 띄워볼 수 있게 해줘.
+  - 복용 완료 체크 버튼을 누르면 상태가 바뀌고 진행률이 갱신되게 해줘.
+4. 기본 약물 관리 카드 목록:
+  - 등록된 약물별 복용 시간, 복용 방법, 기본 주의사항 메모를 카드 형태로 보여주고, 삭제 버튼도 넣어줘.
+5. 2일차 확장 준비 영역:
+  - 2일차에 추가할 혈압·혈당 등 건강 수치 연계, 복용 이력·이상 징후 안내 영역 자리를 깔끔하게 잡아줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고등학교 실습실에서 한눈에 보기 쉽게 카드 레이아웃과 명확한 색상 대비를 사용해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 열어서 실행되게 만들어줘.`
+                    },
+                    2: {
+                        subtitle: '2일차 (12/22) · 건강 수치 연계 및 다제약물 가이드',
+                        goal: '혈압·혈당 수치 연계 안내, 다제약물 주의사항·누락 재알림 및 큰 글씨 보기 구현',
+                        filename: '[2일차]공주정보고_3학년_보건간호과_바이브코딩-2일차용 프롬프트.txt',
+                        prompt: `너는 보건간호 전공 고등학생을 돕는 친절한 웹앱 개발 코치야.
+공주정보고 3학년 보건간호과 '공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱'의 1일차 기본 프로토타입을 바탕으로, 2일차 고도화 기능이 추가된 단일 HTML 파일(HTML/CSS/JS 포함)을 만들어줘.
+
+[필수 기능]
+1. 1일차 기본 화면 유지: 복약 스케줄 등록, 복약 알림 테스트·진행률 대시보드, 기본 약물 관리 카드 목록을 유지해줘.
+2. 건강 수치 입력 및 조건 연계 가이드:
+  - 혈압(수축기/이완기), 혈당, 체온 등 기본 건강 수치를 입력하거나 '정상 / 주의 / 이상' 테스트 버튼으로 바꿔볼 수 있게 해줘.
+  - 입력된 건강 수치에 따라 복약 시 유의사항이나 이상 징후 대응 안내 메시지를 자동으로 보여줘.
+3. 다제약물 주의사항·중복/상호작용 체크 및 누락 재알림:
+  - 등록된 약물 목록을 보고 복용 시간대 겹침이나 일반적 복약 주의사항(예: 공복/식후 주의, 졸음·어지러움 주의, 중복 확인 안내)을 쉽게 안내해줘.
+  - 미완료 복약 항목에 대해 '누락 재알림'을 시뮬레이션하고, 보호자/보건기관 알림(가상 전송 로그)을 띄워볼 수 있게 해줘.
+4. 복용 이력 리포트 및 고령층 친화 보기 모드:
+  - 오늘의 복용 완료율·체크 이력을 요약 리포트로 보여주고, '큰 글씨 보기' 전환 버튼도 넣어줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고등학교 실습실에서 한눈에 보기 쉽게 카드 레이아웃과 명확한 색상 대비를 사용해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 열어서 실행되게 만들어줘.`
+                    },
+                    3: {
+                        subtitle: '3일차 (12/23) · 실사용 완성형 웹앱',
+                        goal: 'localStorage 영구 저장, 복약 순응도 요약 리포트 복사/인쇄 및 입력 검증 완성',
+                        filename: '[3일차]공주정보고_3학년_보건간호과_바이브코딩-3일차용 프롬프트.txt',
+                        prompt: `너는 보건간호 전공 고등학생을 돕는 친절한 웹앱 개발 코치야.
+공주정보고 3학년 보건간호과 '공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱'의 1~2일차 결과물을 바탕으로, 실제 공주시민(고령층·만성질환자 등)과 보호자·보건 담당자가 일상에서 바로 사용할 수 있는 완성형 실사용 웹앱을 단일 HTML 파일(HTML/CSS/JS 포함)로 만들어줘.
+
+[필수 기능]
+1. 1~2일차 핵심 기능 통합:
+  - 복약 스케줄 등록·관리, 시간대별 복약 알림 및 체크 기능, 건강 수치(혈압·혈당·체온) 입력 및 조건별 가이드, 다제약물 주의사항·중복/상호작용 안내, 누락 재알림 및 보호자/보건기관 알림 로그, 큰 글씨 보기 모드를 모두 유지해줘.
+2. 실제 저장 및 이력 관리(localStorage):
+  - 등록한 약물 목록, 복용 완료/미완료 체크 기록, 건강 수치 기록, 보호자/보건기관 알림 로그가 브라우저 localStorage에 자동 저장되고 새로고침해도 유지되게 해줘.
+  - 날짜별/항목별 복용 이력을 확인하고, 체크 취소·약물 수정/삭제·초기화(확인 절차 포함)가 가능하게 해줘.
+3. 실용적인 복약·건강 요약 및 전달 기능:
+  - 오늘의 복약 순응도(완료 건수/전체 건수), 최근 건강 수치, 미복용·주의 항목을 한눈에 보는 요약 리포트를 만들고, 보호자나 보건소/진료 상담 시 보여줄 수 있도록 요약 텍스트 복사 및 인쇄(또는 보기 깔끔한 요약 카드) 기능을 넣어줘.
+  - 약물명이나 복용 시간대(아침/점심/저녁/취침 전)로 빠르게 찾거나 필터링할 수 있게 해줘.
+4. 입력 검증 및 안정성:
+  - 약물명 누락, 비정상적인 혈압/혈당/체온 수치, 중복 등록 등 입력 오류에 대해 친절한 안내 메시지를 띄우고 화면이 멈추거나 깨지지 않게 예외 처리를 해줘.
+  - 화면 하단에 '본 웹앱은 복약 일정 관리 및 건강 기록 보조 도구이며, 정확한 진단과 처방은 의사·약사·보건의료 전문가와 상담하세요'라는 안내 문구를 넣어줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고령층과 보호자 모두 스마트폰·태블릿·PC에서 헷갈리지 않게 큰 버튼, 명확한 상태 색상, 깔끔한 카드 레이아웃을 사용해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 열어서 실행되게 만들어줘.`
+                    }
+                }
+            },
+            business: {
+                name: '경영정보과',
+                project: '관광 데이터 분석 기반 신규 관광 상품 안내 웹앱',
+                icon: 'compass',
+                theme: {
+                    iconBg: 'bg-sky-500/20 border-sky-400/30 text-sky-300',
+                    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+                    activeTab: 'bg-sky-500/25 border-sky-400 text-white shadow-lg shadow-sky-500/20',
+                    switchActive: 'bg-sky-500/30 text-sky-200 border border-sky-400/40'
+                },
+                days: {
+                    1: {
+                        subtitle: '1일차 (12/21) · 기본 프로토타입 구축',
+                        goal: '관광 상품 헤더, 트렌드 소구 포인트 3종 및 추천 코스 탭 UI 구현',
+                        filename: '[1일차]공주정보고_3학년_경영정보과_바이브코딩-1일차용 프롬프트.txt',
+                        prompt: `너는 관광 마케팅 기획과 웹앱 개발을 돕는 친절한 코치야.
+공주정보고 3학년 경영정보과 '관광 데이터 분석 기반 신규 관광 상품 안내 웹앱' 1일차 기본 프로토타입을 단일 HTML 파일(HTML/CSS/JS 포함)로 만들어줘.
+
+[필수 기능]
+1. 상단 헤더: 관광 상품명, 한 줄 컨셉, 핵심 타깃 배지(예: MZ세대 / 가족 / 힐링)를 표시해줘.
+2. 관광 트렌드 및 핵심 소구 포인트 카드:
+  - 트렌드 근거(계절·테마·방문 패턴 등 기획 배경)를 쉽게 요약해줘.
+  - 핵심 소구 포인트(차별점·혜택) 3가지를 카드 형태로 보여줘.
+3. 추천 코스 안내 섹션:
+  - 주요 코스(예: 1코스 체험, 2코스 미식, 3코스 포토·힐링)를 탭이나 버튼으로 선택해 일정과 설명을 볼 수 있게 해줘.
+  - [대괄호] 안에 우리 조 기획 내용을 바로 바꿔 넣기 쉽게 주석이나 샘플 텍스트로 정리해줘.
+4. 2일차 확장 준비 영역:
+  - 2일차에 추가할 타깃별 필터, 예상 비용 계산, 가상 예약 문의 영역 자리를 깔끔하게 잡아줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고등학교 실습실에서 한눈에 보기 쉽게 깔끔한 카드 레이아웃과 명확한 색상 대비를 사용해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 열어서 실행되게 만들어줘.`
+                    },
+                    2: {
+                        subtitle: '2일차 (12/22) · 타깃 추천 필터 및 비용 계산기',
+                        goal: '방문객 유형별 맞춤 추천 필터, 실시간 예상 비용 계산기 및 가상 예약 기능 추가',
+                        filename: '[2일차]공주정보고_3학년_경영정보과_바이브코딩-2일차용 프롬프트.txt',
+                        prompt: `너는 관광 마케팅 기획과 웹앱 개발을 돕는 친절한 코치야.
+공주정보고 3학년 경영정보과 '관광 데이터 분석 기반 신규 관광 상품 안내 웹앱'의 1일차 기본 프로토타입을 바탕으로, 2일차 고도화 기능이 추가된 단일 HTML 파일(HTML/CSS/JS 포함)을 만들어줘.
+
+[필수 기능]
+1. 1일차 기본 화면 유지: 상품명, 한 줄 컨셉, 트렌드 근거, 핵심 소구 포인트, 코스 안내 섹션을 유지해줘.
+2. 방문객 유형별 맞춤 추천 필터:
+  - 유형 선택 버튼/필터(예: 전체 / 가족 / MZ세대 / 힐링 / 로컬 체험)를 만들어줘.
+  - 선택에 따라 추천 상품·코스·소구 포인트 안내가 바뀌고, 왜 이 유형에 맞는지 짧은 근거를 보여줘.
+3. 예상 비용 계산기:
+  - 인원 수, 코스/옵션 선택, 할인·프로모션 적용 여부에 따라 예상 총비용과 1인당 예상 금액이 실시간 계산되게 해줘.
+  - '초기화' 버튼도 넣어줘.
+4. 가상 예약·문의 기능:
+  - 방문 예정일, 인원, 선택한 코스/유형, 이름·연락처 또는 문의 메모를 입력해 제출하면 화면에 가상 예약/문의 접수 확인 카드나 내역이 나타나게 해줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고등학교 실습실에서 한눈에 보기 쉽게 깔끔한 카드 레이아웃과 명확한 색상 대비를 사용해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 열어서 실행되게 만들어줘.`
+                    },
+                    3: {
+                        subtitle: '3일차 (12/23) · 실사용 완성형 웹앱',
+                        goal: 'localStorage 예약 내역 관리, 코스 상세 모달, 검색/정렬 및 입력 검증 완성',
+                        filename: '[3일차]공주정보고_3학년_경영정보과_바이브코딩-3일차용 프롬프트.txt',
+                        prompt: `너는 관광 마케팅 기획과 웹앱 개발을 돕는 친절한 코치야.
+공주정보고 3학년 경영정보과 '관광 데이터 분석 기반 신규 관광 상품 안내 웹앱'의 1~2일차 결과물을 바탕으로, 실제 사용자가 상품을 탐색·계산·예약·관리할 수 있는 완성형 실사용 웹앱을 단일 HTML 파일(HTML/CSS/JS 포함)로 만들어줘.
+
+[필수 기능]
+1. 1~2일차 핵심 기능 통합:
+  - 상품명, 한 줄 컨셉, 트렌드 근거, 핵심 소구 포인트, 추천 코스 안내, 방문객 유형별 맞춤 추천 필터, 실시간 예상 비용 계산기, 가상 예약·문의 폼을 모두 유지해줘.
+2. 실사용형 저장 및 내역 관리(localStorage):
+  - 사용자가 작성한 예약·문의 내역과 북마크/관심 코스(또는 최근 본 조건)가 브라우저 localStorage에 자동 저장되고, 새로고침해도 유지되게 해줘.
+  - 접수된 예약·문의 목록을 확인하고, 상태 변경(예: 접수 완료 / 확정 / 취소)이나 개별 삭제, 전체 초기화가 가능하게 해줘.
+3. 실용적인 탐색·확인 기능:
+  - 코스별 상세 일정·포함 내역·소요 시간·주의사항을 모달이나 상세 패널로 자세히 볼 수 있게 해줘.
+  - 예상 비용 계산 결과와 선택한 코스·예약 정보를 한눈에 확인하거나 텍스트/요약 형태로 복사할 수 있게 해줘.
+  - 검색어나 유형 필터와 정렬(추천순/가격순 등)을 조합해 원하는 코스를 빠르게 찾을 수 있게 해줘.
+4. 입력 검증 및 안정성:
+  - 필수 입력값 누락, 인원 1명 미만, 잘못된 날짜/연락처 형식 등에 대해 친절한 안내 메시지를 띄우고 오류가 나지 않게 예외 처리를 해줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 스마트폰과 PC 화면 모두에서 쓰기 편한 실서비스 수준의 깔끔한 카드 레이아웃과 명확한 색상 대비를 사용해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 열어서 실행되게 만들어줘.`
+                    }
+                }
+            },
+            fire: {
+                name: '소방안전과',
+                project: 'IoT·AI 스마트 화재예방 통합 관제 시스템',
+                icon: 'flame',
+                theme: {
+                    iconBg: 'bg-rose-500/20 border-rose-400/30 text-rose-300',
+                    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                    activeTab: 'bg-rose-500/25 border-rose-400 text-white shadow-lg shadow-rose-500/20',
+                    switchActive: 'bg-rose-500/30 text-rose-200 border border-rose-400/40'
+                },
+                days: {
+                    1: {
+                        subtitle: '1일차 (12/21) · 기본 프로토타입 구축',
+                        goal: '온도·연기·가스 가상 센서 3종 조작, IF-ELSE 판정 로직 및 소방 설비 4종 자동 제어',
+                        filename: '[1일차]공주정보고_3학년_소방안전과_바이브코딩-1일차용 프롬프트.txt',
+                        prompt: `너는 소방안전과 고등학생을 돕는 친절한 웹앱 개발 코치야.
+'IoT 기반 스마트 화재예방 시스템' 1일차 기본 프로토타입 웹앱을 단일 HTML 파일(HTML/CSS/JS 포함)로 만들어줘.
+
+[필수 기능]
+1. 상단 헤더: 제목과 현재 시스템 상태 배지(정상 / 주의 / 화재 경보)를 표시해줘.
+2. 가상 센서 3종 조작 패널:
+   - 온도(°C, 범위 0~100, 기본 24°C, 주의 45°C 이상, 위험 60°C 이상)
+   - 연기 농도(%/m, 범위 0~10, 기본 0.5%/m, 주의 3.0%/m 이상, 위험 6.0%/m 이상)
+   - 가스 농도(ppm, 범위 0~1000, 기본 80ppm, 주의 300ppm 이상, 위험 600ppm 이상)
+   - 각 센서마다 슬라이더와 함께 '정상 / 주의 / 위험' 테스트 버튼을 넣어줘.
+   - '전체 정상 초기화' 버튼도 넣어줘.
+3. IF-ELSE 판단 로직 안내 카드:
+   - 현재 어떤 조건(위험 / 주의 / 정상)에 해당해 작동 중인지 쉽게 설명하고, 현재 활성화된 IF / ELSE IF / ELSE 조건을 강조해줘.
+4. 기본 소방 설비 4종 자동 제어 상태:
+   - 배기·제연 팬 (주의 이상일 때 작동)
+   - 화재 경보 사이렌 (위험일 때 작동)
+   - 가스 긴급 차단 밸브 (위험일 때 작동)
+   - 스프링클러 살수 설비 (위험일 때 작동)
+   - 각 설비의 작동/대기 상태와 한 줄 설명을 카드 형태로 보여줘.
+5. 최근 제어 로그(최대 5건):
+   - 센서 값이 바뀌거나 설비 상태가 변할 때 시각과 함께 기록하고, 최신 5건만 깔끔하게 보여줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고등학교 실습실에서 한눈에 보기 쉽게 카드 레이아웃과 명확한 색상(초록=정상, 노랑/주황=주의, 빨강=위험)을 사용해줘.
+- 외부 라이브러리 없이 바로 브라우저에서 열어서 실행되게 만들어줘.`
+                    },
+                    2: {
+                        subtitle: '2일차 (12/22) · 복합 센서 판정 및 대피 안내',
+                        goal: '복합 센서 시나리오 프리셋, 3단계 경보·설비 차단 로직 및 현장 대피 안내 패널 구현',
+                        filename: '[2일차]공주정보고_3학년_소방안전과_바이브코딩-2일차용 프롬프트.txt',
+                        prompt: `너는 소방안전과 고등학생을 돕는 친절한 웹앱 개발 코치야.
+1일차에 만든 'IoT 기반 스마트 화재예방 시스템' 프로토타입을 2일차 목표로 고도화해줘. 단일 HTML 파일(HTML/CSS/JS 포함)로 완성해줘.
+
+[2일차 추가 및 고도화 기능]
+1. 복합 센서 상황 & 프리셋 시나리오 버튼:
+   - 기존 온도(°C), 연기(%/m), 가스(ppm) 조작 기능은 유지해줘.
+   - '연기+온도 동시 상승', '가스 누출 의심', '급격한 온도 상승', '정상 복귀' 같은 복합/실전 시나리오 버튼을 추가해줘.
+   - 2종 이상 센서가 동시에 기준치 이상이거나 복합 위험 조건에 해당할 때, 단일 센서일 때보다 위험 단계를 한 단계 높게 판정하는 로직을 넣어줘(예: 연기+온도 동시 상승 시 즉시 경계/위험 상향).
+
+2. 단계별 경보 및 설비 차단 로직:
+   - 위험도를 '정상 / 1단계 주의 / 2단계 경계 / 3단계 심각(화재)'처럼 단계화해줘.
+   - 단계별로 작동하는 조치를 명확히 구분해줘:
+     * 1단계(주의): 경보음/알림 안내, 배기·제연 팬 가동
+     * 2단계(경계): 경보 격상, 가스 차단 밸브 폐쇄, 방화 구획/셔터 안내
+     * 3단계(심각): 전관 경보/119 신고 안내, 스프링클러·설비 차단 완료 표시
+
+3. 현장 대피 안내 패널:
+   - 현재 단계와 상황에 맞춰 학생·재실자가 따라야 할 대피 안내를 보여줘.
+   - 자세 낮추기·젖은 수건 입 막기, 비상구 및 피난 계단 이동, 엘리베이터 사용 금지, 옥상/외부 집결지 이동 같은 핵심 수칙을 현재 위험도에 맞게 강조해줘.
+
+4. 대응 이력 로그 확장:
+   - 센서 변화뿐 아니라 '복합 조건 감지', '단계 격상', '설비 차단', '대피 안내 발령' 내역이 시간과 함께 기록되게 해줘.
+
+[디자인 및 사용성]
+- 한국어로 작성하고, 고등학교 실습실에서 한눈에 보기 쉽게 카드 레이아웃과 단계별 색상 구분을 명확히 해줘.
+- 외부 라이브러리 없이 브라우저에서 바로 실행되게 만들어줘.`
+                    },
+                    3: {
+                        subtitle: '3일차 (12/23) · 실무형 R형 수신기 통합 관제 완성',
+                        goal: '구역별 센서 격리(바이패스), AI 복합 판정, 임계치 설정, 수동 제어반 및 CSV 다운로드 구현',
+                        filename: '[3일차]공주정보고_3학년_소방안전과_바이브코딩-3일차용 프롬프트.txt',
+                        prompt: `너는 소방안전 설비와 IoT 관제 시스템을 설계하는 시니어 엔지니어이자 친절한 코치야.
+지금까지 만든 프로토타입을 바탕으로, 실제 현장 안전관리자나 소방관제실에서 즉시 사용할 수 있는 수준의 'IoT·AI 스마트 화재예방 통합 관제 시스템' 3일차 완성본(단일 HTML 파일, HTML/CSS/JS 포함)을 만들어줘.
+
+[핵심 설계 방향]
+- 발표용 장식이나 발표 대본 기능은 빼고, 실제 현장에서 24시간 운영할 수 있는 실무형 관제 대시보드(R형 수신기 + IoT 통합 모니터링 스타일)로 만들어줘.
+- 단, 교육이나 점검 테스트를 위해 상단 우측에 '시연 모드(테스트 시나리오 자동 실행)' 토글 버튼을 탑재해줘. 시연 모드를 켜면 실제 센서 대신 가상 시나리오(정상 → 1단계 주의 → 2단계 경계 → 3단계 심각)가 순차적으로 자동 구동되고, 끄면 즉시 실전 관제 대기 상태로 복귀하게 해줘.
+
+[필수 실무 기능]
+1. 실시간 관제 헤더 & 운영 모드 전환:
+   - 시스템명, 현재 통합 경보 상태(정상 / 1단계 주의 / 2단계 경계 / 3단계 심각), 현재 시각(실시간 시계), 경보음 음소거(주경종/지구경종 정지) 버튼을 배치해줘.
+   - 상단 우측에 '시연 모드 ON/OFF' 버튼과 '수신기 복구(전체 초기화)' 버튼을 넣어줘.
+
+2. 구역별 감지기 현황 및 센서 격리(바이패스) 기능:
+   - 1층 실습실, 2층 전산실, 3층 강의실, 지하 기계실 등 4개 방호구역의 상태(온도 °C, 연기 농도 %/m, 가연성 가스 ppm, 불꽃 감지 여부)를 실시간으로 모니터링하고 선택할 수 있게 해줘.
+   - 실제 현장에서 센서 점검이나 오작동(비화재보) 시 특정 구역 또는 특정 센서를 일시적으로 연동 제외할 수 있는 '센서 격리(바이패스)' 스위치를 넣어줘. 격리된 센서는 경보 발령에서 제외되고 화면에 '격리 중'으로 표시되게 해줘.
+
+3. 수동 센서 값 입력(실전 테스트) & AI 복합 화재 판정 로직:
+   - 실제 하드웨어 센서가 연결되기 전이라도 관리자가 구역별 온도·연기·가스·불꽃 수치를 직접 입력하거나 슬라이더로 조절해 연동 테스트를 할 수 있게 해줘.
+   - 단일 임계치 초과뿐 아니라 2종 이상 센서 동시 상승(예: 연기+온도 동시 상승) 및 급격한 상승률(차동식 원리)을 분석해 비화재보를 걸러내고 위험 단계를 자동 상향하는 AI 복합 판정 로직과 판정 근거를 표시해줘.
+
+4. 환경 설정(임계치 커스터마이징):
+   - 현장 환경(예: 기계실은 기본 온도가 높음)에 맞게 관리자가 주의·경계·심각 기준값(온도, 연기, 가스 임계치)을 직접 수정하고 브라우저(localStorage)에 저장할 수 있는 설정 영역을 넣어줘.
+
+5. 소방 설비 자동 연동 및 수동 제어반(MCC/수신기 스위치):
+   - 배기·제연 팬, 방화셔터, 가스 긴급 차단 밸브, 스프링클러·119 자동 통보 설비가 단계에 따라 자동 연동되게 해줘.
+   - 각 설비마다 '자동 / 수동 기동 / 수동 정지'를 선택할 수 있는 실제 제어반 스타일의 스위치를 구현해줘.
+
+6. 재실자 피난 유도 안내 & 소방관제 이력(CSV 다운로드):
+   - 화재 발생 구역과 단계에 따라 폐쇄 구역 및 우회 피난 계단, 방화문 폐쇄 여부, 초기 소화 및 대피 지침을 명확히 안내해줘.
+   - 모든 센서 경보, 설비 연동, 관리자 수동 조작, 바이패스 내역이 시간순으로 기록되고, 실제 소방 점검 일지로 보관할 수 있도록 '관제 이력 CSV 다운로드' 버튼을 넣어줘.
+
+[디자인 및 완성도]
+- 실제 방재실 모니터처럼 어두운 다크 관제 테마를 기본으로 하고, 상태 색상(정상=에메랄드, 주의=앰버, 경계=오렌지, 심각=레드)의 대비를 명확히 해줘.
+- 외부 라이브러리 없이 단일 HTML 파일로 브라우저에서 즉시 실행되게 만들어줘.`
+                    }
+                }
+            }
+        };
+
+        // 상태 변수
+        let currentDept = null;
+        let currentDay = 1;
+        let toastTimeout = null;
+        let copyResetTimeout = null;
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        // 첫 화면(학과 선택)으로 이동
+        function goHome() {
+            currentDept = null;
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('header-actions').classList.add('hidden');
+            
+            const homeView = document.getElementById('home-view');
+            homeView.classList.remove('hidden');
+            homeView.classList.remove('fade-in');
+            void homeView.offsetWidth; // 리플로우 트리거
+            homeView.classList.add('fade-in');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 학과 선택
+        function selectDepartment(deptKey) {
+            if (!CAMP_DATA[deptKey]) return;
+            currentDept = deptKey;
+            currentDay = 1; // 학과 진입 시 기본 1일차 선택
+
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('header-actions').classList.remove('hidden');
+
+            const detailView = document.getElementById('detail-view');
+            detailView.classList.remove('hidden');
+            detailView.classList.remove('fade-in');
+            void detailView.offsetWidth;
+            detailView.classList.add('fade-in');
+
+            renderDepartmentHeader();
+            selectDay(1);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 학과 상단 정보 및 학과 전환 필 스타일 업데이트
+        function renderDepartmentHeader() {
+            const dept = CAMP_DATA[currentDept];
+            const iconBox = document.getElementById('dept-icon-box');
+            const badge = document.getElementById('dept-badge');
+
+            iconBox.className = `p-3.5 rounded-2xl border shrink-0 ${dept.theme.iconBg}`;
+            iconBox.innerHTML = `<i data-lucide="${dept.icon}" class="w-7 h-7"></i>`;
+
+            badge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${dept.theme.badge}`;
+            document.getElementById('dept-title').textContent = dept.name;
+            document.getElementById('dept-project').textContent = dept.project;
+
+            // 빠른 학과 전환 버튼 활성화 스타일
+            ['nursing', 'business', 'fire'].forEach(key => {
+                const btn = document.getElementById(`switch-${key}`);
+                if (key === currentDept) {
+                    btn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${CAMP_DATA[key].theme.switchActive}`;
+                } else {
+                    btn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap`;
+                }
+            });
+
+            lucide.createIcons();
+        }
+
+        // 일차 선택
+        function selectDay(dayNum) {
+            if (!currentDept || !CAMP_DATA[currentDept].days[dayNum]) return;
+            currentDay = dayNum;
+
+            const dept = CAMP_DATA[currentDept];
+            const dayData = dept.days[dayNum];
+
+            // 탭 스타일 업데이트
+            [1, 2, 3].forEach(d => {
+                const tab = document.getElementById(`day-tab-${d}`);
+                if (d === dayNum) {
+                    tab.className = `py-3 sm:py-3.5 px-3 sm:px-5 rounded-2xl border text-center transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 font-bold text-sm sm:text-base cursor-pointer ${dept.theme.activeTab}`;
+                } else {
+                    tab.className = `py-3 sm:py-3.5 px-3 sm:px-5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-center transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 font-medium text-sm sm:text-base cursor-pointer`;
+                }
+            });
+
+            // 프롬프트 정보 렌더링
+            document.getElementById('day-subtitle').textContent = dayData.subtitle;
+            document.getElementById('day-goal').textContent = dayData.goal;
+            document.getElementById('prompt-filename').textContent = dayData.filename;
+            document.getElementById('prompt-content').textContent = dayData.prompt;
+            document.getElementById('prompt-char-count').textContent = `공백 포함 ${dayData.prompt.length.toLocaleString()}자`;
+
+            // 복사 버튼 텍스트 초기화
+            resetCopyButtonState();
+        }
+
+        // 프롬프트 복사 기능 (execCommand 우선 사용으로 iFrame 호환성 보장)
+        function copyPrompt() {
+            if (!currentDept) return;
+            const dayData = CAMP_DATA[currentDept].days[currentDay];
+            const textToCopy = dayData.prompt;
+
+            const helper = document.getElementById('clipboard-helper');
+            helper.value = textToCopy;
+            helper.select();
+            helper.setSelectionRange(0, 99999);
+
+            let success = false;
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                success = false;
+            }
+
+            if (!success && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    onCopySuccess();
+                }).catch(() => {
+                    showToast('복사 안내', '프롬프트 영역을 길게 눌러 복사해주세요.');
+                });
+            } else if (success) {
+                onCopySuccess();
+            } else {
+                showToast('복사 안내', '프롬프트 텍스트를 선택 후 Ctrl+C로 복사해주세요.');
+            }
+        }
+
+        // 복사 성공 시 피드백 UI
+        function onCopySuccess() {
+            const deptName = CAMP_DATA[currentDept].name;
+            showToast(
+                `${deptName} ${currentDay}일차 프롬프트 복사 완료!`,
+                'AI 코딩 도구 입력창에 바로 붙여넣기(Ctrl+V) 하세요.'
+            );
+
+            // 상단·하단 버튼 상태 변경
+            const topBtn = document.getElementById('copy-btn-top');
+            const bottomBtn = document.getElementById('copy-btn-bottom');
+
+            topBtn.className = 'w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/30 transition cursor-pointer';
+            topBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>복사 완료!</span>`;
+
+            bottomBtn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/30 transition cursor-pointer';
+            bottomBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>클립보드에 복사됨!</span>`;
+
+            lucide.createIcons();
+
+            clearTimeout(copyResetTimeout);
+            copyResetTimeout = setTimeout(() => {
+                resetCopyButtonState();
+            }, 2200);
+        }
+
+        function resetCopyButtonState() {
+            const topBtn = document.getElementById('copy-btn-top');
+            const bottomBtn = document.getElementById('copy-btn-bottom');
+
+            topBtn.className = 'w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer';
+            topBtn.innerHTML = `<i data-lucide="copy" class="w-4 h-4"></i><span>프롬프트 복사하기</span>`;
+
+            bottomBtn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer';
+            bottomBtn.innerHTML = `<i data-lucide="clipboard-check" class="w-5 h-5"></i><span>프롬프트 전체 복사</span>`;
+
+            lucide.createIcons();
+        }
+
+        // 토스트 메시지 표시
+        function showToast(title, desc) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-desc').textContent = desc;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
