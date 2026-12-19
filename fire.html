@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT·AI 스마트 화재예방 통합 관제 시스템 (R형 수신기 통합형)</title>
+<style>
+  :root {
+    /* 메탈크롬 & 다크 방재실 팔레트 */
+    --bg-chassis: #0d1117;
+    --bg-panel: #161b22;
+    --bg-card: #1c222b;
+    --bg-inset: #0a0d12;
+    --border-metal: #30363d;
+    --border-highlight: #484f58;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+
+    /* 상태 표준 컬러 */
+    --status-normal: #10b981;
+    --status-normal-bg: rgba(16, 185, 129, 0.14);
+    --status-caution: #f59e0b;
+    --status-caution-bg: rgba(245, 158, 11, 0.16);
+    --status-warning: #f97316;
+    --status-warning-bg: rgba(249, 115, 22, 0.18);
+    --status-critical: #ef4444;
+    --status-critical-bg: rgba(239, 68, 68, 0.22);
+    --status-bypass: #64748b;
+    --status-bypass-bg: rgba(100, 116, 139, 0.22);
+
+    --accent-cyan: #38bdf8;
+    --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-chassis);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* 상단 R형 수신기 관제 헤더 */
+  .top-header {
+    background: linear-gradient(180deg, #222730 0%, #161b22 100%);
+    border-bottom: 2px solid var(--border-highlight);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .receiver-badge {
+    background: linear-gradient(135deg, #2d333b, #1c2128);
+    border: 1px solid #57606a;
+    color: var(--accent-cyan);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .system-title h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: #f0f6fc;
+  }
+
+  .system-title .sub-info {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  /* 중앙 통합 경보 표시창 */
+  .master-alarm-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-metal);
+    padding: 6px 14px;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+  }
+
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .level-0 { color: var(--status-normal); background: var(--status-normal-bg); border-color: rgba(16,185,129,0.4); }
+  .level-1 { color: var(--status-caution); background: var(--status-caution-bg); border-color: rgba(245,158,11,0.5); }
+  .level-2 { color: var(--status-warning); background: var(--status-warning-bg); border-color: rgba(249,115,22,0.6); }
+  .level-3 {
+    color: #fff;
+    background: var(--status-critical);
+    border-color: #fca5a5;
+    animation: pulse-critical 1s infinite alternate;
+  }
+
+  @keyframes pulse-critical {
+    from { box-shadow: 0 0 4px var(--status-critical); background: #dc2626; }
+    to { box-shadow: 0 0 18px var(--status-critical); background: #ef4444; }
+  }
+
+  .clock-display {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: #cbd5e1;
+    border-left: 1px solid var(--border-metal);
+    padding-left: 12px;
+  }
+
+  /* 상단 우측 제어 버튼군 */
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: linear-gradient(180deg, #282e37 0%, #1c2128 100%);
+    color: var(--text-primary);
+    border: 1px solid var(--border-highlight);
+    padding: 6px 11px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .btn:hover {
+    border-color: #8b949e;
+    background: linear-gradient(180deg, #323944 0%, #222730 100%);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-mute.muted {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--status-caution);
+    color: var(--status-caution);
+  }
+
+  .btn-demo.active {
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    border-color: #7dd3fc;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  }
+
+  .btn-reset {
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+  }
+  .btn-reset:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: var(--status-critical);
+    color: #fff;
+  }
+
+  /* 메인 3단 관제 그리드 */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1.1fr 1.15fr;
+    gap: 12px;
+    padding: 12px;
+    flex: 1;
+  }
+
+  @media (max-width: 1320px) {
+    .main-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 860px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .column-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 공통 패널 스타일 */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-metal);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    background: linear-gradient(180deg, #21262d 0%, #181d24 100%);
+    border-bottom: 1px solid var(--border-metal);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f0f6fc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 13px;
+    background: var(--accent-cyan);
+    border-radius: 2px;
+  }
+
+  .panel-body {
+    padding: 12px;
+    flex: 1;
+  }
+
+  /* 2. 구역별 감지기 카드 */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .zone-grid { grid-template-columns: 1fr; }
+  }
+
+  .zone-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-metal);
+    border-radius: 5px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .zone-card:hover {
+    border-color: var(--border-highlight);
+  }
+
+  .zone-card.selected {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: -1px;
+  }
+
+  .zone-card.state-1 { border-color: var(--status-caution); background: linear-gradient(180deg, rgba(245,158,11,0.08), var(--bg-card)); }
+  .zone-card.state-2 { border-color: var(--status-warning); background: linear-gradient(180deg, rgba(249,115,22,0.12), var(--bg-card)); }
+  .zone-card.state-3 { border-color: var(--status-critical); background: linear-gradient(180deg, rgba(239,68,68,0.18), var(--bg-card)); }
+  .zone-card.bypassed-zone { border-style: dashed; border-color: var(--status-bypass); opacity: 0.82; }
+
+  .zone-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .zone-name {
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+
+  .zone-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .sensor-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .metric-box {
+    background: var(--bg-inset);
+    border: 1px solid #262c36;
+    border-radius: 4px;
+    padding: 5px 7px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .metric-box.is-bypassed {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+
+  .metric-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .val-normal { color: var(--status-normal); }
+  .val-caution { color: var(--status-caution); }
+  .val-warning { color: var(--status-warning); }
+  .val-critical { color: var(--status-critical); }
+  .val-bypass { color: var(--status-bypass); }
+
+  .zone-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 11px;
+  }
+
+  /* 토글 스위치 (바이패스용) */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-wrap input {
+    display: none;
+  }
+
+  .slider-pill {
+    width: 32px;
+    height: 16px;
+    background: #30363d;
+    border-radius: 16px;
+    position: relative;
+    transition: 0.2s;
+    border: 1px solid #484f58;
+  }
+
+  .slider-pill::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    top: 1px;
+    left: 1px;
+    transition: 0.2s;
+  }
+
+  .switch-wrap input:checked + .slider-pill {
+    background: var(--status-caution);
+    border-color: #fde68a;
+  }
+
+  .switch-wrap input:checked + .slider-pill::after {
+    transform: translateX(16px);
+    background: #000;
+  }
+
+  /* 개별 센서 바이패스 바 */
+  .sensor-bypass-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-metal);
+    align-items: center;
+  }
+
+  .chip-toggle {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-metal);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chip-toggle.bypassed {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: var(--status-caution);
+    color: var(--status-caution);
+    font-weight: 700;
+  }
+
+  /* 3. 수동 시뮬레이션 & AI 복합 판정 */
+  .sim-control-row {
+    margin-bottom: 10px;
+  }
+
+  .sim-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  .sim-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sim-inputs input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  .sim-inputs input[type="number"] {
+    width: 68px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-highlight);
+    color: #fff;
+    font-family: var(--font-mono);
+    padding: 3px 6px;
+    border-radius: 4px;
+    text-align: right;
+  }
+
+  .flame-toggle-btn {
+    width: 100%;
+    padding: 7px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-highlight);
+    color: var(--text-secondary);
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .flame-toggle-btn.detected {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--status-critical);
+    color: #fca5a5;
+  }
+
+  .ai-box {
+    background: var(--bg-inset);
+    border: 1px solid #2b3544;
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 4px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+
+  .ai-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+  }
+
+  .ai-reason-list {
+    list-style: none;
+    font-size: 12px;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ai-reason-list li::before {
+    content: '▸ ';
+    color: var(--accent-cyan);
+  }
+
+  /* 4. 환경 설정 (임계치 테이블) */
+  .threshold-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .threshold-table th, .threshold-table td {
+    border: 1px solid var(--border-metal);
+    padding: 5px 6px;
+    text-align: center;
+  }
+
+  .threshold-table th {
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .threshold-table input {
+    width: 56px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-highlight);
+    color: #fff;
+    font-family: var(--font-mono);
+    padding: 3px 4px;
+    border-radius: 3px;
+    text-align: center;
+  }
+
+  /* 5. 소방 설비 자동 연동 & MCC 수동 제어반 */
+  .mcc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mcc-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-metal);
+    border-radius: 5px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mcc-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mcc-name {
+    font-weight: 700;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lamp {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #334155;
+    border: 1px solid #475569;
+    display: inline-block;
+  }
+
+  .lamp.on {
+    background: #ef4444;
+    border-color: #fca5a5;
+    box-shadow: 0 0 8px #ef4444;
+  }
+
+  .lamp.standby {
+    background: #10b981;
+    border-color: #6ee7b7;
+  }
+
+  .mcc-status-text {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+  }
+
+  /* 3단 셀렉터 스위치 (자동 / 수동기동 / 수동정지) */
+  .selector-group {
+    display: inline-flex;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-highlight);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .sel-btn {
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border-metal);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .sel-btn:last-child { border-right: none; }
+
+  .sel-btn.active-auto {
+    background: #0284c7;
+    color: #fff;
+  }
+  .sel-btn.active-start {
+    background: #dc2626;
+    color: #fff;
+  }
+  .sel-btn.active-stop {
+    background: #d97706;
+    color: #fff;
+  }
+
+  /* 6. 피난 유도 안내 & 관제 이력 로그 */
+  .evac-panel-box {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-metal);
+    border-radius: 5px;
+    padding: 10px;
+  }
+
+  .evac-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .evac-cell {
+    background: var(--bg-card);
+    border: 1px solid #2b323d;
+    padding: 7px 9px;
+    border-radius: 4px;
+  }
+
+  .evac-cell-title {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    margin-bottom: 3px;
+  }
+
+  .evac-cell-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .evac-directive {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #e0f2fe;
+  }
+
+  .evac-directive.urgent {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: var(--status-critical);
+    color: #fee2e2;
+  }
+
+  .log-container {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-metal);
+    border-radius: 4px;
+    height: 220px;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .log-item {
+    padding: 5px 8px;
+    border-bottom: 1px solid #1b2028;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .log-time {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .log-tag {
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tag-INFO { background: #1e293b; color: #94a3b8; }
+  .tag-CAUTION { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .tag-WARNING { background: rgba(249,115,22,0.25); color: #fb923c; }
+  .tag-CRITICAL { background: rgba(239,68,68,0.3); color: #f87171; }
+  .tag-CONTROL { background: rgba(56,189,248,0.2); color: #38bdf8; }
+  .tag-BYPASS { background: rgba(168,85,247,0.2); color: #c084fc; }
+
+  .log-msg {
+    color: #d1d5db;
+    word-break: keep-all;
+  }
+
+  /* 시연 모드 배너 */
+  .demo-banner {
+    display: none;
+    background: linear-gradient(90deg, #0369a1, #0284c7, #0369a1);
+    color: #fff;
+    text-align: center;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid #7dd3fc;
+  }
+  .demo-banner.visible {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 시연 모드 상태 표시줄 -->
+  <div id="demoBanner" class="demo-banner">
+    [시연 모드 가동 중] 가상 화재 시나리오 자동 순환 테스트 진행 중 — 실제 현장 관제 복귀 시 우측 상단 '시연 모드'를 끄십시오.
+  </div>
+
+  <!-- 1. 실시간 관제 헤더 & 운영 모드 전환 -->
+  <header class="top-header">
+    <div class="brand-area">
+      <div class="receiver-badge">R-TYPE FACP // IoT-AI</div>
+      <div class="system-title">
+        <h1>IoT·AI 스마트 화재예방 통합 관제 시스템</h1>
+        <div class="sub-info">STATION: 본관 중앙방재실 | POLLING: 1.0s | AI ENGINE: ACTIVE</div>
+      </div>
+    </div>
+
+    <div class="master-alarm-bar">
+      <div id="masterStatusBadge" class="status-indicator level-0">
+        <span class="status-dot"></span>
+        <span id="masterStatusText">정상 감시 중</span>
+      </div>
+      <div id="liveClock" class="clock-display">0000-00-00 00:00:00</div>
+    </div>
+
+    <div class="header-controls">
+      <button id="btnMute" class="btn btn-mute" onclick="toggleMute()">
+        <span id="muteIcon">🔊</span> <span id="muteText">주경종/지구경종 정상</span>
+      </button>
+      <button id="btnDemo" class="btn btn-demo" onclick="toggleDemoMode()">
+        <span>▶</span> <span id="demoBtnText">시연 모드 OFF</span>
+      </button>
+      <button class="btn btn-reset" onclick="resetReceiver()">
+        <span>↺</span> 수신기 복구 (전체 초기화)
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 3단 관제 워크스페이스 -->
+  <main class="main-grid">
+
+    <!-- 좌측 컬럼: 2. 구역별 감지기 현황 & 바이패스 + 4. 환경 설정 -->
+    <div class="column-stack">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">방호구역별 실시간 감지기 현황 및 센서 격리(바이패스)</div>
+          <span style="font-size:11px; color:var(--text-secondary);">구역 클릭 시 상세 제어 선택</span>
+        </div>
+        <div class="panel-body">
+          <div id="zoneCardsContainer" class="zone-grid">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <!-- 선택 구역 개별 센서 바이패스 -->
+          <div class="sensor-bypass-bar">
+            <span style="font-size:11px; font-weight:700; color:var(--accent-cyan);" id="selectedZoneBypassLabel">[1층 실습실] 개별 센서 격리:</span>
+            <button id="bp-temp" class="chip-toggle" onclick="toggleSensorBypass('temp')">🌡️ 온도 감지기</button>
+            <button id="bp-smoke" class="chip-toggle" onclick="toggleSensorBypass('smoke')">💨 연기 감지기</button>
+            <button id="bp-gas" class="chip-toggle" onclick="toggleSensorBypass('gas')">🧪 가스 누설</button>
+            <button id="bp-flame" class="chip-toggle" onclick="toggleSensorBypass('flame')">🔥 불꽃 감지기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 환경 설정 (임계치 커스터마이징) -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">구역별 경보 임계치 환경 설정 (localStorage 저장)</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="saveThresholds()">설정 저장</button>
+            <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="resetDefaultThresholds()">기본값</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">
+            선택 구역(<strong id="thresholdZoneTitle" style="color:#fff;">1층 실습실</strong>) 기준값 — 지하 기계실 등 상시 고온 구역은 개별 상향 조정 가능
+          </div>
+          <table class="threshold-table">
+            <thead>
+              <tr>
+                <th>감지 항목</th>
+                <th style="color:var(--status-caution);">1단계 주의</th>
+                <th style="color:var(--status-warning);">2단계 경계</th>
+                <th style="color:var(--status-critical);">3단계 심각</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>온도 (°C)</strong></td>
+                <td><input type="number" id="th-temp-1" step="1"></td>
+                <td><input type="number" id="th-temp-2" step="1"></td>
+                <td><input type="number" id="th-temp-3" step="1"></td>
+              </tr>
+              <tr>
+                <td><strong>연기 농도 (%/m)</strong></td>
+                <td><input type="number" id="th-smoke-1" step="0.5"></td>
+                <td><input type="number" id="th-smoke-2" step="0.5"></td>
+                <td><input type="number" id="th-smoke-3" step="0.5"></td>
+              </tr>
+              <tr>
+                <td><strong>가연성 가스 (ppm)</strong></td>
+                <td><input type="number" id="th-gas-1" step="10"></td>
+                <td><input type="number" id="th-gas-2" step="10"></td>
+                <td><input type="number" id="th-gas-3" step="10"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 중앙 컬럼: 3. 수동 센서 값 입력(실전 테스트) & AI 복합 화재 판정 로직 -->
+    <div class="column-stack">
+      <section class="panel" style="flex:1;">
+        <div class="panel-header">
+          <div class="panel-title">수동 센서 데이터 입력(실전 연동 테스트) & AI 복합 판정</div>
+          <span id="simZoneTag" class="receiver-badge">1층 실습실</span>
+        </div>
+        <div class="panel-body">
+          <!-- 온도 입력 -->
+          <div class="sim-control-row">
+            <div class="sim-label-row">
+              <span>🌡️ 온도 센서 값 (°C) <small style="color:var(--text-muted);">(직전 대비 <span id="deltaTempText">+0.0</span>°C)</small></span>
+              <span id="simTempStatus" style="font-size:11px; font-weight:700;">정상</span>
+            </div>
+            <div class="sim-inputs">
+              <input type="range" id="rangeTemp" min="0" max="120" step="0.5" value="23" oninput="onManualInput('temp', this.value)">
+              <input type="number" id="numTemp" min="0" max="120" step="0.5" value="23" onchange="onManualInput('temp', this.value)">
+            </div>
+          </div>
+
+          <!-- 연기 입력 -->
+          <div class="sim-control-row">
+            <div class="sim-label-row">
+              <span>💨 광전식 연기 농도 (%/m) <small style="color:var(--text-muted);">(직전 대비 <span id="deltaSmokeText">+0.0</span>%/m)</small></span>
+              <span id="simSmokeStatus" style="font-size:11px; font-weight:700;">정상</span>
+            </div>
+            <div class="sim-inputs">
+              <input type="range" id="rangeSmoke" min="0" max="20" step="0.1" value="0.2" oninput="onManualInput('smoke', this.value)">
+              <input type="number" id="numSmoke" min="0" max="20" step="0.1" value="0.2" onchange="onManualInput('smoke', this.value)">
+            </div>
+          </div>
+
+          <!-- 가스 입력 -->
+          <div class="sim-control-row">
+            <div class="sim-label-row">
+              <span>🧪 가연성 가스 농도 (ppm) <small style="color:var(--text-muted);">(직전 대비 <span id="deltaGasText">+0</span>ppm)</small></span>
+              <span id="simGasStatus" style="font-size:11px; font-weight:700;">정상</span>
+            </div>
+            <div class="sim-inputs">
+              <input type="range" id="rangeGas" min="0" max="1000" step="5" value="15" oninput="onManualInput('gas', this.value)">
+              <input type="number" id="numGas" min="0" max="1000" step="5" value="15" onchange="onManualInput('gas', this.value)">
+            </div>
+          </div>
+
+          <!-- 불꽃 감지기 입력 -->
+          <div class="sim-control-row">
+            <div class="sim-label-row">
+              <span>🔥 적외선/자외선 불꽃 감지기</span>
+              <span style="font-size:11px; color:var(--text-secondary);">화염 파장 즉각 검출</span>
+            </div>
+            <button id="btnFlameToggle" class="flame-toggle-btn" onclick="toggleManualFlame()">
+              불꽃 미감지 (정상 상태) — 클릭하여 화염 감지 테스트
+            </button>
+          </div>
+
+          <!-- AI 복합 화재 판정 엔진 분석 결과 -->
+          <div class="ai-box">
+            <div class="ai-header">
+              <span>🧠 AI 복합 화재 판정 및 비화재보 필터링 분석</span>
+              <span id="aiConfidenceBadge" style="font-family:var(--font-mono); font-size:11px;">신뢰도 99.2%</span>
+            </div>
+            <ul id="aiReasonList" class="ai-reason-list">
+              <li>전 구역 센서 데이터 안정 범위 내 유지 중 (특이 급변 징후 없음).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 우측 컬럼: 5. MCC 설비 연동 제어반 + 6. 피난 유도 & 관제 이력 CSV -->
+    <div class="column-stack">
+      <!-- 5. 소방 설비 자동 연동 및 수동 제어반 -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">소방 설비 자동 연동 및 MCC 수동 제어반</div>
+          <span style="font-size:11px; color:var(--text-secondary);">수신기 연동 스위치</span>
+        </div>
+        <div class="panel-body">
+          <div id="mccContainer" class="mcc-list">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 재실자 피난 유도 안내 & 관제 이력 로그 -->
+      <section class="panel" style="flex:1;">
+        <div class="panel-header">
+          <div class="panel-title">재실자 피난 유도 및 방화구획 안내</div>
+          <span id="evacZoneBadge" style="font-size:11px; font-weight:700; color:var(--status-normal);">전 구역 통행 정상</span>
+        </div>
+        <div class="panel-body">
+          <div class="evac-panel-box">
+            <div class="evac-grid">
+              <div class="evac-cell">
+                <div class="evac-cell-title">위험/폐쇄 통제 구역</div>
+                <div id="evacClosedArea" class="evac-cell-val" style="color:var(--status-normal);">없음 (전 구역 개방)</div>
+              </div>
+              <div class="evac-cell">
+                <div class="evac-cell-title">지정 우회 피난 계단</div>
+                <div id="evacStair" class="evac-cell-val">중앙 주계단 및 동·서측 직통계단</div>
+              </div>
+              <div class="evac-cell">
+                <div class="evac-cell-title">방화문 · 방화셔터 상태</div>
+                <div id="evacFireDoor" class="evac-cell-val">평상시 개방 (도어릴리즈 대기)</div>
+              </div>
+              <div class="evac-cell">
+                <div class="evac-cell-title">초기 소화 및 대응 코드</div>
+                <div id="evacActionCode" class="evac-cell-val">CODE-GREEN (정상 순찰)</div>
+              </div>
+            </div>
+            <div id="evacDirectiveText" class="evac-directive">
+              현재 전 방호구역 정상 감시 중입니다. 피난 통로 및 방화문 앞 적치물 상태를 정기 점검하십시오.
+            </div>
+          </div>
+
+          <!-- 관제 이력 로그 & CSV 다운로드 -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0 6px 0;">
+            <strong style="font-size:12px; color:#f0f6fc;">📋 실시간 소방관제 이력 (점검 일지)</strong>
+            <button class="btn" style="padding:3px 9px; font-size:11px; border-color:var(--accent-cyan); color:var(--accent-cyan);" onclick="downloadLogsCSV()">
+              ⬇ 관제 이력 CSV 다운로드
+            </button>
+          </div>
+          <div id="logContainer" class="log-container">
+            <!-- 로그 출력 -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+<script>
+/**
+ * IoT·AI 스마트 화재예방 통합 관제 시스템 (실무형 R형 수신기 통합 모델)
+ */
+
+// 1. 기본 임계치 정의 (현장 환경 맞춤 커스터마이징 지원)
+const DEFAULT_THRESHOLDS = {
+  'zone-1': { temp: [38, 52, 68], smoke: [2.5, 5.0, 10.0], gas: [150, 350, 600] }, // 1층 실습실
+  'zone-2': { temp: [34, 46, 60], smoke: [2.0, 4.0, 8.0],  gas: [150, 300, 550] }, // 2층 전산실 (온도 민감)
+  'zone-3': { temp: [38, 52, 68], smoke: [2.5, 5.0, 10.0], gas: [150, 350, 600] }, // 3층 강의실
+  'zone-4': { temp: [46, 62, 78], smoke: [3.5, 6.5, 12.0], gas: [120, 280, 500] }  // 지하 기계실 (기본 고온, 가스 민감)
+};
+
+// 2. 방호구역 초기 상태 데이터
+const INITIAL_ZONES = [
+  {
+    id: 'zone-1',
+    name: '1층 실습실',
+    code: 'Z01-LAB',
+    temp: 23.0, prevTemp: 23.0,
+    smoke: 0.2, prevSmoke: 0.2,
+    gas: 15, prevGas: 15,
+    flame: false,
+    zoneBypass: false,
+    sensorBypass: { temp: false, smoke: false, gas: false, flame: false },
+    level: 0,
+    aiReasons: []
+  },
+  {
+    id: 'zone-2',
+    name: '2층 전산실',
+    code: 'Z02-IDC',
+    temp: 21.5, prevTemp: 21.5,
+    smoke: 0.1, prevSmoke: 0.1,
+    gas: 10, prevGas: 10,
+    flame: false,
+    zoneBypass: false,
+    sensorBypass: { temp: false, smoke: false, gas: false, flame: false },
+    level: 0,
+    aiReasons: []
+  },
+  {
+    id: 'zone-3',
+    name: '3층 강의실',
+    code: 'Z03-LEC',
+    temp: 22.8, prevTemp: 22.8,
+    smoke: 0.2, prevSmoke: 0.2,
+    gas: 12, prevGas: 12,
+    flame: false,
+    zoneBypass: false,
+    sensorBypass: { temp: false, smoke: false, gas: false, flame: false },
+    level: 0,
+    aiReasons: []
+  },
+  {
+    id: 'zone-4',
+    name: '지하 기계실',
+    code: 'Z04-MCH',
+    temp: 29.5, prevTemp: 29.5,
+    smoke: 0.4, prevSmoke: 0.4,
+    gas: 25, prevGas: 25,
+    flame: false,
+    zoneBypass: false,
+    sensorBypass: { temp: false, smoke: false, gas: false, flame: false },
+    level: 0,
+    aiReasons: []
+  }
+];
+
+// 3. 연동 소방 설비 목록
+const INITIAL_EQUIPMENTS = [
+  { id: 'eq-exhaust', name: '배기·제연 팬 (급배기 댐퍼 연동)', triggerLevel: 1, mode: 'AUTO', active: false },
+  { id: 'eq-shutter', name: '방화셔터 및 자동폐쇄 방화문', triggerLevel: 2, mode: 'AUTO', active: false },
+  { id: 'eq-gasvalve', name: '가스 긴급 차단 밸브 (솔레노이드)', triggerLevel: 2, mode: 'AUTO', active: false },
+  { id: 'eq-sprinkler', name: '스프링클러 가압송수 및 119 자동통보', triggerLevel: 3, mode: 'AUTO', active: false }
+];
+
+// 전역 상태
+let zones = JSON.parse(JSON.stringify(INITIAL_ZONES));
+let thresholds = loadThresholdsFromStorage();
+let equipments = JSON.parse(JSON.stringify(INITIAL_EQUIPMENTS));
+let selectedZoneId = 'zone-1';
+let globalLevel = 0;
+let isMuted = false;
+let isDemoMode = false;
+let demoTimer = null;
+let demoStep = 0;
+let eventLogs = [];
+let audioCtx = null;
+let alarmBeepInterval = null;
+
+// 초기화 실행
+window.addEventListener('DOMContentLoaded', () => {
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(liveSensorJitter, 2000); // 실전 모드 미세 변동 시뮬레이션
+
+  addLog('INFO', '시스템 부팅 완료 — R형 수신기 및 IoT 게이트웨이 통신 정상.');
+  evaluateAllZones(false);
+  renderAll();
+});
+
+// 실시간 시계
+function updateClock() {
+  const now = new Date();
+  const str = now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0') + ' ' +
+    String(now.getHours()).padStart(2, '0') + ':' +
+    String(now.getMinutes()).padStart(2, '0') + ':' +
+    String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('liveClock').textContent = str;
+}
+
+// localStorage 임계치 로드/저장
+function loadThresholdsFromStorage() {
+  try {
+    const saved = localStorage.getItem('fire_iot_thresholds_v3');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const merged = JSON.parse(JSON.stringify(DEFAULT_THRESHOLDS));
+      Object.keys(merged).forEach(zoneId => {
+        ['temp', 'smoke', 'gas'].forEach(key => {
+          const v = parsed?.[zoneId]?.[key];
+          if (Array.isArray(v) && v.length === 3 && v.every(n => Number.isFinite(n) && n > 0) && v[0] < v[1] && v[1] < v[2]) {
+            merged[zoneId][key] = v;
+          }
+        });
+      });
+      return merged;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_THRESHOLDS));
+}
+
+function saveThresholds() {
+  const def = DEFAULT_THRESHOLDS[selectedZoneId];
+  const read = (id, fallback) => {
+    const v = parseFloat(document.getElementById(id).value);
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  };
+  const next = {
+    temp:  [read('th-temp-1', def.temp[0]),  read('th-temp-2', def.temp[1]),  read('th-temp-3', def.temp[2])],
+    smoke: [read('th-smoke-1', def.smoke[0]), read('th-smoke-2', def.smoke[1]), read('th-smoke-3', def.smoke[2])],
+    gas:   [read('th-gas-1', def.gas[0]),   read('th-gas-2', def.gas[1]),   read('th-gas-3', def.gas[2])]
+  };
+  const names = { temp: '온도', smoke: '연기 농도', gas: '가연성 가스' };
+  for (const key of Object.keys(next)) {
+    const [a, b, c] = next[key];
+    if (!(a < b && b < c)) {
+      alert(`[${names[key]}] 임계치는 1단계 < 2단계 < 3단계 순서로 입력해야 합니다. 저장을 취소했습니다.`);
+      addLog('CONTROL', `[${getZone(selectedZoneId).name}] 임계치 입력 오류(${names[key]} 순서 역전)로 저장을 취소했습니다.`);
+      renderThresholdTable();
+      return;
+    }
+  }
+  thresholds[selectedZoneId] = next;
+  localStorage.setItem('fire_iot_thresholds_v3', JSON.stringify(thresholds));
+  const z = getZone(selectedZoneId);
+  addLog('CONTROL', `[${z.name}] 경보 임계치 설정 변경 및 브라우저 저장 완료.`);
+  evaluateAllZones(true);
+  renderAll();
+}
+
+function resetDefaultThresholds() {
+  thresholds[selectedZoneId] = JSON.parse(JSON.stringify(DEFAULT_THRESHOLDS[selectedZoneId]));
+  localStorage.setItem('fire_iot_thresholds_v3', JSON.stringify(thresholds));
+  const z = getZone(selectedZoneId);
+  addLog('CONTROL', `[${z.name}] 임계치를 표준 기본값으로 복원했습니다.`);
+  evaluateAllZones(true);
+  renderAll();
+}
+
+// 평상시 미세 센서 노이즈(실시간 감시 생동감)
+function liveSensorJitter() {
+  if (isDemoMode) return;
+  zones.forEach(z => {
+    if (z.level === 0) {
+      z.prevTemp = z.temp;
+      z.prevSmoke = z.smoke;
+      z.prevGas = z.gas;
+      const baseTemp = { 'zone-1': 23.0, 'zone-2': 21.5, 'zone-3': 22.8, 'zone-4': 29.5 }[z.id] ?? 22.8;
+      z.temp = Number((baseTemp + (Math.random() * 0.4 - 0.2)).toFixed(1));
+      z.smoke = Number(Math.max(0.1, (0.2 + (Math.random() * 0.1 - 0.05))).toFixed(1));
+    }
+  });
+  renderZoneCards();
+  if (getZone(selectedZoneId).level === 0) {
+    renderManualSimPanel();
+  }
+}
+
+function getZone(id) {
+  return zones.find(z => z.id === id);
+}
+
+// 구역 선택
+function selectZone(id) {
+  selectedZoneId = id;
+  renderAll();
+}
+
+// 구역 전체 바이패스 토글
+function toggleZoneBypass(id, event) {
+  event.stopPropagation();
+  const z = getZone(id);
+  z.zoneBypass = !z.zoneBypass;
+  addLog('BYPASS', `[${z.name}] 구역 전체 센서 격리(바이패스) ${z.zoneBypass ? '설정 — 경보 연동 제외' : '해제 — 정상 감시 복귀'}.`);
+  evaluateAllZones(true);
+  renderAll();
+}
+
+// 개별 센서 바이패스 토글
+function toggleSensorBypass(sensorKey) {
+  const z = getZone(selectedZoneId);
+  z.sensorBypass[sensorKey] = !z.sensorBypass[sensorKey];
+  const names = { temp: '온도', smoke: '연기', gas: '가스', flame: '불꽃' };
+  addLog('BYPASS', `[${z.name}] ${names[sensorKey]} 감지기 격리 ${z.sensorBypass[sensorKey] ? '설정' : '해제'}.`);
+  evaluateAllZones(true);
+  renderAll();
+}
+
+// 수동 센서 입력 핸들러
+function onManualInput(type, val) {
+  const z = getZone(selectedZoneId);
+  const numVal = parseFloat(val);
+  if (isNaN(numVal)) return;
+
+  if (type === 'temp') {
+    z.prevTemp = z.temp;
+    z.temp = numVal;
+  } else if (type === 'smoke') {
+    z.prevSmoke = z.smoke;
+    z.smoke = numVal;
+  } else if (type === 'gas') {
+    z.prevGas = z.gas;
+    z.gas = numVal;
+  }
+
+  evaluateAllZones(true);
+  renderAll();
+}
+
+function toggleManualFlame() {
+  const z = getZone(selectedZoneId);
+  z.flame = !z.flame;
+  addLog('CONTROL', `[${z.name}] 수동 테스트: 불꽃 감지기 ${z.flame ? '화염 검출 신호 입력' : '신호 해제'}.`);
+  evaluateAllZones(true);
+  renderAll();
+}
+
+/**
+ * 핵심: AI 복합 화재 판정 엔진 (단일 임계치 + 다중 센서 교차 검증 + 차동식 급상승률 분석)
+ */
+function evaluateZoneAI(z) {
+  const th = thresholds[z.id];
+  const reasons = [];
+
+  if (z.zoneBypass) {
+    z.level = 0;
+    z.aiReasons = ['구역 전체 격리(바이패스) 적용 중 — 해당 구역 경보 발령 및 설비 연동이 일시 중지되었습니다.'];
+    return;
+  }
+
+  // 센서별 개별 레벨 산출 (격리된 센서는 0 처리)
+  const getMetricLvl = (val, arr, bypassed) => {
+    if (bypassed) return 0;
+    if (val >= arr[2]) return 3;
+    if (val >= arr[1]) return 2;
+    if (val >= arr[0]) return 1;
+    return 0;
+  };
+
+  const tLvl = getMetricLvl(z.temp, th.temp, z.sensorBypass.temp);
+  const sLvl = getMetricLvl(z.smoke, th.smoke, z.sensorBypass.smoke);
+  const gLvl = getMetricLvl(z.gas, th.gas, z.sensorBypass.gas);
+  const fLvl = (!z.sensorBypass.flame && z.flame) ? 3 : 0;
+
+  let baseLevel = Math.max(tLvl, sLvl, gLvl, fLvl);
+  let finalLevel = baseLevel;
+
+  // 차동식 원리(급격한 상승률) 분석
+  const dTemp = z.temp - z.prevTemp;
+  const dSmoke = z.smoke - z.prevSmoke;
+  const dGas = z.gas - z.prevGas;
+
+  if (!z.sensorBypass.temp && dTemp >= 8.0) {
+    reasons.push(`차동식 열감지 경고: 온도가 직전 대비 +${dTemp.toFixed(1)}°C 급상승했습니다.`);
+    if (finalLevel < 2) finalLevel = 2;
+  }
+  if (!z.sensorBypass.smoke && dSmoke >= 2.0) {
+    reasons.push(`연기 농도 급변 감지: 직전 대비 +${dSmoke.toFixed(1)}%/m 급증했습니다.`);
+    if (finalLevel < 2) finalLevel = 2;
+  }
+
+  // AI 다중 센서 교차(복합) 판정 로직
+  const activeCautionCount = [tLvl >= 1, sLvl >= 1, gLvl >= 1].filter(Boolean).length;
+
+  if (fLvl === 3) {
+    reasons.push('불꽃 감지기에서 고유 적외선/자외선 화염 파장이 직접 포착되어 즉시 [3단계 심각] 발령.');
+  }
+
+  if (activeCautionCount >= 2) {
+    reasons.push(`복합 화재 패턴 확인: ${activeCautionCount}종의 이종 센서(열·연기·가스)가 동시 임계치를 초과하여 비화재보 가능성을 배제하고 위험 등급을 자동 상향했습니다.`);
+    if (finalLevel < 3) finalLevel += 1;
+  } else if (activeCautionCount === 1 && baseLevel === 1) {
+    if (sLvl === 1 && tLvl === 0 && gLvl === 0) {
+      reasons.push('단독 연기 농도 주의: 수증기·먼지 등 일시적 비화재보 가능성이 있어 배기 연동으로 선제 대응하며 현장 확인이 필요합니다.');
+    } else if (tLvl === 1 && sLvl === 0) {
+      reasons.push('단독 온도 상승 주의: 공조 부하 또는 국소 발열 여부 확인이 필요합니다.');
+    } else if (gLvl === 1) {
+      reasons.push('가연성 가스 미세 누설 감지: 환기 설비 가동 및 배관 점검이 필요합니다.');
+    }
+  }
+
+  if (tLvl >= 2) reasons.push(`정온식 온도 경보: 현재 ${z.temp}°C (기준 ${th.temp[tLvl-1]}°C 초과).`);
+  if (sLvl >= 2) reasons.push(`광전식 연기 경보: 현재 ${z.smoke}%/m (기준 ${th.smoke[sLvl-1]}%/m 초과).`);
+  if (gLvl >= 2) reasons.push(`가스 누설 경보: 현재 ${z.gas}ppm (기준 ${th.gas[gLvl-1]}ppm 초과).`);
+
+  // 격리 센서 안내
+  const bypassedList = Object.entries(z.sensorBypass).filter(([, v]) => v).map(([k]) => ({temp:'온도',smoke:'연기',gas:'가스',flame:'불꽃'}[k]));
+  if (bypassedList.length > 0) {
+    reasons.push(`주의: [${bypassedList.join(', ')}] 감지기가 점검 격리(바이패스) 상태이므로 AI 판정 연산에서 제외되었습니다.`);
+  }
+
+  if (reasons.length === 0) {
+    reasons.push('모든 활성 센서가 정상 범위 내에서 안정적으로 추이하고 있습니다.');
+  }
+
+  z.level = Math.min(3, finalLevel);
+  z.aiReasons = reasons;
+}
+
+// 전체 구역 평가 및 설비 자동 연동
+function evaluateAllZones(emitLog) {
+  const prevGlobal = globalLevel;
+  let maxLvl = 0;
+
+  zones.forEach(z => {
+    const oldLvl = z.level;
+    evaluateZoneAI(z);
+    if (z.level > maxLvl) maxLvl = z.level;
+
+    if (emitLog && z.level !== oldLvl) {
+      const lvlNames = ['정상', '1단계 주의', '2단계 경계', '3단계 심각'];
+      const tagMap = ['INFO', 'CAUTION', 'WARNING', 'CRITICAL'];
+      addLog(tagMap[z.level], `[${z.name}] 경보 상태 변경: ${lvlNames[oldLvl]} → ${lvlNames[z.level]} (${z.aiReasons[0]})`);
+    }
+  });
+
+  globalLevel = maxLvl;
+
+  // 소방 설비 자동 연동 갱신
+  equipments.forEach(eq => {
+    const prevActive = eq.active;
+    if (eq.mode === 'AUTO') {
+      eq.active = globalLevel >= eq.triggerLevel;
+    } else if (eq.mode === 'START') {
+      eq.active = true;
+    } else if (eq.mode === 'STOP') {
+      eq.active = false;
+    }
+
+    if (emitLog && prevActive !== eq.active) {
+      addLog('CONTROL', `[설비연동] ${eq.name} → ${eq.active ? '기동(ON)' : '정지(OFF)'} (제어모드: ${eq.mode})`);
+    }
+  });
+
+  // 경보음 제어
+  handleAlarmAudio();
+}
+
+// MCC 수동 제어반 스위치 변경
+function setEquipmentMode(eqId, mode) {
+  const eq = equipments.find(e => e.id === eqId);
+  if (!eq) return;
+  eq.mode = mode;
+  const modeLabel = { AUTO: '자동 연동', START: '수동 강제 기동', STOP: '수동 강제 정지' }[mode];
+  addLog('CONTROL', `[MCC 제어반] ${eq.name} 스위치를 [${modeLabel}] 위치로 전환했습니다.`);
+  evaluateAllZones(true);
+  renderAll();
+}
+
+// 경보음 음소거 토글
+function toggleMute() {
+  isMuted = !isMuted;
+  const btn = document.getElementById('btnMute');
+  const icon = document.getElementById('muteIcon');
+  const text = document.getElementById('muteText');
+
+  if (isMuted) {
+    btn.classList.add('muted');
+    icon.textContent = '🔇';
+    text.textContent = '주경종/지구경종 정지됨';
+    addLog('CONTROL', '관리자 조작: 수신기 주경종 및 지구경종 음향 정지(음소거) 설정.');
+  } else {
+    btn.classList.remove('muted');
+    icon.textContent = '🔊';
+    text.textContent = '주경종/지구경종 정상';
+    addLog('CONTROL', '관리자 조작: 수신기 주경종 및 지구경종 음향 복구.');
+  }
+  handleAlarmAudio();
+}
+
+// Web Audio API 기반 수신기 경고음
+function handleAlarmAudio() {
+  if (globalLevel > 0 && !isMuted) {
+    if (!alarmBeepInterval) {
+      playBeep(globalLevel);
+      alarmBeepInterval = setInterval(() => playBeep(globalLevel), globalLevel === 3 ? 600 : 1400);
+    }
+  } else {
+    if (alarmBeepInterval) {
+      clearInterval(alarmBeepInterval);
+      alarmBeepInterval = null;
+    }
+  }
+}
+
+function playBeep(level) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = level === 3 ? 'sawtooth' : 'sine';
+    osc.frequency.setValueAtTime(level === 3 ? 960 : (level === 2 ? 780 : 620), audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+// 시연 모드 (자동 시나리오 순환)
+function toggleDemoMode() {
+  isDemoMode = !isDemoMode;
+  const btn = document.getElementById('btnDemo');
+  const btnText = document.getElementById('demoBtnText');
+  const banner = document.getElementById('demoBanner');
+
+  if (isDemoMode) {
+    btn.classList.add('active');
+    btnText.textContent = '시연 모드 ON';
+    banner.classList.add('visible');
+    demoStep = 0;
+    addLog('INFO', '=== [시연 모드] 자동 점검 시나리오 가동 시작 ===');
+    runDemoStep();
+    demoTimer = setInterval(runDemoStep, 4500);
+  } else {
+    clearInterval(demoTimer);
+    demoTimer = null;
+    btn.classList.remove('active');
+    btnText.textContent = '시연 모드 OFF';
+    banner.classList.remove('visible');
+    addLog('INFO', '=== [시연 모드] 종료 — 실전 관제 대기 상태로 즉시 복귀 ===');
+    resetReceiver(true);
+  }
+}
+
+function runDemoStep() {
+  const target = getZone('zone-2'); // 2층 전산실 기준 시나리오 시연
+  selectedZoneId = 'zone-2';
+
+  if (demoStep === 0) {
+    // 정상 복귀
+    zones.forEach(z => {
+      const def = INITIAL_ZONES.find(d => d.id === z.id);
+      z.temp = def.temp; z.prevTemp = def.temp;
+      z.smoke = def.smoke; z.prevSmoke = def.smoke;
+      z.gas = def.gas; z.prevGas = def.gas;
+      z.flame = false;
+    });
+    addLog('INFO', '[시연 1/4] 전 방호구역 정상 감시 상태 확인.');
+  } else if (demoStep === 1) {
+    // 1단계 주의
+    target.prevTemp = 33.5; // 완만한 상승으로 설정해 차동식 급상승 판정을 피함
+    target.temp = 36.5;
+    addLog('CAUTION', '[시연 2/4] 2층 전산실 온도 상승(36.5°C) — 1단계 주의 및 배기팬 연동 테스트.');
+  } else if (demoStep === 2) {
+    // 2단계 경계 (연기 + 온도 복합 상승)
+    target.prevTemp = 38.0;
+    target.prevSmoke = 2.6;
+    target.temp = 42.0;  // 온도 1단계 + 연기 1단계 → 복합 판정으로 2단계 상향
+    target.smoke = 3.4;
+    addLog('WARNING', '[시연 3/4] 2층 전산실 열·연기 복합 상승 — AI 2단계 경계 판정 및 방화셔터·가스차단 연동.');
+  } else if (demoStep === 3) {
+    // 3단계 심각 (불꽃 및 고열)
+    target.prevTemp = 58.0;
+    target.prevSmoke = 7.6;
+    target.temp = 66.0;
+    target.smoke = 9.2;
+    target.flame = true;
+    addLog('CRITICAL', '[시연 4/4] 2층 전산실 불꽃 검출 및 66°C 도달 — 3단계 심각(스프링클러·119 통보).');
+  }
+
+  demoStep = (demoStep + 1) % 4;
+  evaluateAllZones(true);
+  renderAll();
+}
+
+// 수신기 복구 (전체 초기화)
+function resetReceiver(silent = false) {
+  if (isDemoMode && !silent) {
+    clearInterval(demoTimer);
+    demoTimer = null;
+    isDemoMode = false;
+    document.getElementById('btnDemo').classList.remove('active');
+    document.getElementById('demoBtnText').textContent = '시연 모드 OFF';
+    document.getElementById('demoBanner').classList.remove('visible');
+  }
+
+  zones = JSON.parse(JSON.stringify(INITIAL_ZONES));
+  equipments.forEach(eq => {
+    eq.mode = 'AUTO';
+    eq.active = false;
+  });
+  globalLevel = 0;
+
+  if (alarmBeepInterval) {
+    clearInterval(alarmBeepInterval);
+    alarmBeepInterval = null;
+  }
+
+  if (!silent) {
+    addLog('CONTROL', '수신기 복구(전체 초기화) 완료 — 모든 구역 센서, 설비 연동 및 경보 상태가 정상으로 복귀했습니다.');
+  }
+  evaluateAllZones(false);
+  renderAll();
+}
+
+// 로그 기록
+function addLog(tag, message) {
+  const now = new Date();
+  const timestamp = now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0') + ' ' +
+    String(now.getHours()).padStart(2, '0') + ':' +
+    String(now.getMinutes()).padStart(2, '0') + ':' +
+    String(now.getSeconds()).padStart(2, '0');
+
+  eventLogs.unshift({ time: timestamp, tag, message });
+  if (eventLogs.length > 300) eventLogs.pop();
+  renderLogs();
+}
+
+// CSV 다운로드
+function downloadLogsCSV() {
+  let csv = '\uFEFF발생시각,구분등급,관제내용\n';
+  eventLogs.forEach(item => {
+    const cleanMsg = item.message.replace(/"/g, '""');
+    csv += `"${item.time}","${item.tag}","${cleanMsg}"\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `소방관제이력_${dateStr}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  addLog('INFO', '소방관제 이력 CSV 점검 일지 파일 다운로드 완료.');
+}
+
+// ================= UI 렌더링 함수 =================
+
+function renderAll() {
+  renderMasterHeader();
+  renderZoneCards();
+  renderManualSimPanel();
+  renderThresholdTable();
+  renderMCCPanel();
+  renderEvacuationPanel();
+  renderLogs();
+}
+
+function renderMasterHeader() {
+  const badge = document.getElementById('masterStatusBadge');
+  const text = document.getElementById('masterStatusText');
+  const labels = [
+    '정상 감시 중 (NORMAL)',
+    '1단계 주의 (CAUTION)',
+    '2단계 경계 (WARNING)',
+    '3단계 심각 — 화재 경보 (CRITICAL)'
+  ];
+  badge.className = `status-indicator level-${globalLevel}`;
+  text.textContent = labels[globalLevel];
+}
+
+function renderZoneCards() {
+  const container = document.getElementById('zoneCardsContainer');
+  container.innerHTML = '';
+
+  const levelNames = ['정상', '1단계 주의', '2단계 경계', '3단계 심각'];
+  const badgeClasses = ['level-0', 'level-1', 'level-2', 'level-3'];
+
+  zones.forEach(z => {
+    const th = thresholds[z.id];
+    const isSelected = z.id === selectedZoneId;
+
+    const getValClass = (val, arr, bp) => {
+      if (bp || z.zoneBypass) return 'val-bypass';
+      if (val >= arr[2]) return 'val-critical';
+      if (val >= arr[1]) return 'val-warning';
+      if (val >= arr[0]) return 'val-caution';
+      return 'val-normal';
+    };
+
+    const flameClass = (z.sensorBypass.flame || z.zoneBypass)
+      ? 'val-bypass'
+      : (z.flame ? 'val-critical' : 'val-normal');
+
+    const card = document.createElement('div');
+    card.className = `zone-card state-${z.level} ${isSelected ? 'selected' : ''} ${z.zoneBypass ? 'bypassed-zone' : ''}`;
+    card.onclick = () => selectZone(z.id);
+
+    card.innerHTML = `
+      <div class="zone-top">
+        <div>
+          <span class="zone-name">${z.name}</span>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-left:4px;">${z.code}</span>
+        </div>
+        <span class="zone-badge ${z.zoneBypass ? '' : badgeClasses[z.level]}" style="${z.zoneBypass ? 'background:var(--status-bypass-bg); color:#cbd5e1;' : ''}">
+          ${z.zoneBypass ? '격리 중' : levelNames[z.level]}
+        </span>
+      </div>
+
+      <div class="sensor-metrics">
+        <div class="metric-box ${z.sensorBypass.temp || z.zoneBypass ? 'is-bypassed' : ''}">
+          <div class="metric-label"><span>온도</span><span>${z.sensorBypass.temp ? '격리' : ''}</span></div>
+          <div class="metric-val ${getValClass(z.temp, th.temp, z.sensorBypass.temp)}">${z.temp.toFixed(1)}°C</div>
+        </div>
+        <div class="metric-box ${z.sensorBypass.smoke || z.zoneBypass ? 'is-bypassed' : ''}">
+          <div class="metric-label"><span>연기</span><span>${z.sensorBypass.smoke ? '격리' : ''}</span></div>
+          <div class="metric-val ${getValClass(z.smoke, th.smoke, z.sensorBypass.smoke)}">${z.smoke.toFixed(1)}%/m</div>
+        </div>
+        <div class="metric-box ${z.sensorBypass.gas || z.zoneBypass ? 'is-bypassed' : ''}">
+          <div class="metric-label"><span>가스</span><span>${z.sensorBypass.gas ? '격리' : ''}</span></div>
+          <div class="metric-val ${getValClass(z.gas, th.gas, z.sensorBypass.gas)}">${z.gas}ppm</div>
+        </div>
+        <div class="metric-box ${z.sensorBypass.flame || z.zoneBypass ? 'is-bypassed' : ''}">
+          <div class="metric-label"><span>불꽃</span><span>${z.sensorBypass.flame ? '격리' : ''}</span></div>
+          <div class="metric-val ${flameClass}">${z.flame ? '감지됨' : '미감지'}</div>
+        </div>
+      </div>
+
+      <div class="zone-footer">
+        <span style="color:var(--text-secondary);">구역 센서 바이패스</span>
+        <label class="switch-wrap" onclick="event.stopPropagation()">
+          <input type="checkbox" ${z.zoneBypass ? 'checked' : ''} onchange="toggleZoneBypass('${z.id}', event)">
+          <span class="slider-pill"></span>
+          <span style="font-weight:700; color:${z.zoneBypass ? 'var(--status-caution)' : 'var(--text-muted)'};">
+            ${z.zoneBypass ? '격리 중' : '연동 중'}
+          </span>
+        </label>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // 선택 구역 개별 센서 바이패스 버튼 동기화
+  const selZone = getZone(selectedZoneId);
+  document.getElementById('selectedZoneBypassLabel').textContent = `[${selZone.name}] 개별 센서 격리:`;
+  ['temp', 'smoke', 'gas', 'flame'].forEach(key => {
+    const btn = document.getElementById(`bp-${key}`);
+    const labels = { temp: '🌡️ 온도 감지기', smoke: '💨 연기 감지기', gas: '🧪 가스 누설', flame: '🔥 불꽃 감지기' };
+    if (selZone.sensorBypass[key]) {
+      btn.classList.add('bypassed');
+      btn.textContent = `${labels[key]} (격리 중)`;
+    } else {
+      btn.classList.remove('bypassed');
+      btn.textContent = labels[key];
+    }
+  });
+}
+
+function renderManualSimPanel() {
+  const z = getZone(selectedZoneId);
+  const th = thresholds[z.id];
+  document.getElementById('simZoneTag').textContent = `${z.name} (${z.code})`;
+
+  document.getElementById('rangeTemp').value = z.temp;
+  document.getElementById('numTemp').value = z.temp;
+  document.getElementById('rangeSmoke').value = z.smoke;
+  document.getElementById('numSmoke').value = z.smoke;
+  document.getElementById('rangeGas').value = z.gas;
+  document.getElementById('numGas').value = z.gas;
+
+  const dT = z.temp - z.prevTemp;
+  const dS = z.smoke - z.prevSmoke;
+  const dG = z.gas - z.prevGas;
+  document.getElementById('deltaTempText').textContent = (dT >= 0 ? '+' : '') + dT.toFixed(1);
+  document.getElementById('deltaSmokeText').textContent = (dS >= 0 ? '+' : '') + dS.toFixed(1);
+  document.getElementById('deltaGasText').textContent = (dG >= 0 ? '+' : '') + Math.round(dG);
+
+  const setStatusLabel = (elId, val, arr, bp) => {
+    const el = document.getElementById(elId);
+    if (bp || z.zoneBypass) { el.textContent = '격리 중'; el.style.color = 'var(--status-bypass)'; return; }
+    if (val >= arr[2]) { el.textContent = '심각 초과'; el.style.color = 'var(--status-critical)'; }
+    else if (val >= arr[1]) { el.textContent = '경계 초과'; el.style.color = 'var(--status-warning)'; }
+    else if (val >= arr[0]) { el.textContent = '주의 초과'; el.style.color = 'var(--status-caution)'; }
+    else { el.textContent = '정상'; el.style.color = 'var(--status-normal)'; }
+  };
+
+  setStatusLabel('simTempStatus', z.temp, th.temp, z.sensorBypass.temp);
+  setStatusLabel('simSmokeStatus', z.smoke, th.smoke, z.sensorBypass.smoke);
+  setStatusLabel('simGasStatus', z.gas, th.gas, z.sensorBypass.gas);
+
+  const flameBtn = document.getElementById('btnFlameToggle');
+  if (z.flame) {
+    flameBtn.classList.add('detected');
+    flameBtn.textContent = '🔥 불꽃 감지됨 (경보 발령 중) — 클릭하여 해제';
+  } else {
+    flameBtn.classList.remove('detected');
+    flameBtn.textContent = '불꽃 미감지 (정상 상태) — 클릭하여 화염 감지 테스트';
+  }
+
+  // AI 분석 근거 렌더링
+  const reasonUl = document.getElementById('aiReasonList');
+  reasonUl.innerHTML = z.aiReasons.map(r => `<li>${r}</li>`).join('');
+  document.getElementById('aiConfidenceBadge').textContent = z.level >= 2 ? '복합 교차검증 완료 (99.6%)' : '실시간 추론 정상 (99.2%)';
+}
+
+function renderThresholdTable() {
+  const z = getZone(selectedZoneId);
+  const th = thresholds[z.id];
+  document.getElementById('thresholdZoneTitle').textContent = z.name;
+
+  document.getElementById('th-temp-1').value = th.temp[0];
+  document.getElementById('th-temp-2').value = th.temp[1];
+  document.getElementById('th-temp-3').value = th.temp[2];
+
+  document.getElementById('th-smoke-1').value = th.smoke[0];
+  document.getElementById('th-smoke-2').value = th.smoke[1];
+  document.getElementById('th-smoke-3').value = th.smoke[2];
+
+  document.getElementById('th-gas-1').value = th.gas[0];
+  document.getElementById('th-gas-2').value = th.gas[1];
+  document.getElementById('th-gas-3').value = th.gas[2];
+}
+
+function renderMCCPanel() {
+  const container = document.getElementById('mccContainer');
+  container.innerHTML = '';
+
+  equipments.forEach(eq => {
+    const item = document.createElement('div');
+    item.className = 'mcc-item';
+    item.innerHTML = `
+      <div class="mcc-info">
+        <div class="mcc-name">
+          <span class="lamp ${eq.active ? 'on' : 'standby'}"></span>
+          <span>${eq.name}</span>
+        </div>
+        <div class="mcc-status-text">
+          연동기준: ${eq.triggerLevel}단계 이상 | 현재상태: <strong style="color:${eq.active ? '#f87171' : '#34d399'};">${eq.active ? '기동 중 (ACTIVE)' : '감시 대기 (STANDBY)'}</strong>
+        </div>
+      </div>
+      <div class="selector-group">
+        <button class="sel-btn ${eq.mode === 'AUTO' ? 'active-auto' : ''}" onclick="setEquipmentMode('${eq.id}', 'AUTO')">자동</button>
+        <button class="sel-btn ${eq.mode === 'START' ? 'active-start' : ''}" onclick="setEquipmentMode('${eq.id}', 'START')">기동</button>
+        <button class="sel-btn ${eq.mode === 'STOP' ? 'active-stop' : ''}" onclick="setEquipmentMode('${eq.id}', 'STOP')">정지</button>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+function renderEvacuationPanel() {
+  const alertZones = zones.filter(z => z.level > 0).sort((a, b) => b.level - a.level);
+  const badge = document.getElementById('evacZoneBadge');
+  const closedArea = document.getElementById('evacClosedArea');
+  const stair = document.getElementById('evacStair');
+  const fireDoor = document.getElementById('evacFireDoor');
+  const actionCode = document.getElementById('evacActionCode');
+  const directive = document.getElementById('evacDirectiveText');
+
+  if (alertZones.length === 0) {
+    badge.textContent = '전 구역 통행 정상';
+    badge.style.color = 'var(--status-normal)';
+    closedArea.textContent = '없음 (전 구역 개방)';
+    closedArea.style.color = 'var(--status-normal)';
+    stair.textContent = '중앙 주계단 및 동·서측 직통계단';
+    fireDoor.textContent = '평상시 개방 (도어릴리즈 대기)';
+    actionCode.textContent = 'CODE-GREEN (정상 순찰)';
+    directive.className = 'evac-directive';
+    directive.textContent = '현재 전 방호구역 정상 감시 중입니다. 피난 통로 및 방화문 앞 적치물 상태를 정기 점검하십시오.';
+    return;
+  }
+
+  const primary = alertZones[0];
+  const names = alertZones.map(z => z.name).join(', ');
+
+  if (primary.level === 1) {
+    badge.textContent = `${primary.name} 주의 발령`;
+    badge.style.color = 'var(--status-caution)';
+    closedArea.textContent = `${names} (관계자 외 접근 제한)`;
+    closedArea.style.color = 'var(--status-caution)';
+    stair.textContent = '전 계단 이용 가능 (발생 구역 인접 계단 주의)';
+    fireDoor.textContent = '개방 유지 (배기·제연 댐퍼 개방)';
+    actionCode.textContent = 'CODE-YELLOW (현장 확인 및 초기 대응)';
+    directive.className = 'evac-directive';
+    directive.textContent = `[1단계 주의] 자위소방대 초기 대응반은 소화기 지참 후 ${primary.name} 현장을 즉시 육안 확인하고 환기 상태를 점검하십시오.`;
+  } else if (primary.level === 2) {
+    badge.textContent = `${primary.name} 경계 — 대피 준비`;
+    badge.style.color = 'var(--status-warning)';
+    closedArea.textContent = `${names} 방화구획 전면 폐쇄`;
+    closedArea.style.color = 'var(--status-warning)';
+    stair.textContent = primary.id === 'zone-4' ? '1층 지상 직통 비상계단 (지하층 접근 금지)' : '화재 반대편 옥외 피난계단 이용';
+    fireDoor.textContent = '방화셔터 하강 및 갑종 방화문 자동 폐쇄';
+    actionCode.textContent = 'CODE-ORANGE (재실자 유도 대피 개시)';
+    directive.className = 'evac-directive urgent';
+    directive.textContent = `[2단계 경계] ${names} 구역의 방화셔터 및 가스 밸브가 차단되었습니다. 엘리베이터 사용을 금지하고 낮은 자세로 반대편 피난계단을 통해 대피시키십시오.`;
+  } else {
+    badge.textContent = `긴급 화재 경보 (${primary.name})`;
+    badge.style.color = 'var(--status-critical)';
+    closedArea.textContent = `${names} 및 직상층 위험 구역 폐쇄`;
+    closedArea.style.color = 'var(--status-critical)';
+    stair.textContent = '연기 확산 반대 방향 직통 피난계단 → 옥외 대피소';
+    fireDoor.textContent = '전 구획 방화문 완전 폐쇄 (제연설비 급기 가압)';
+    actionCode.textContent = 'CODE-RED (전원 긴급 대피 · 119 출동)';
+    directive.className = 'evac-directive urgent';
+    directive.textContent = `[3단계 심각] ${primary.name} 화재 확정! 스프링클러 가동 및 119 자동 통보가 접수되었습니다. 초기 진화가 불가능하므로 즉시 방화문을 닫고 전 인원을 건물 밖 안전집결지로 대피시키십시오.`;
+  }
+}
+
+function renderLogs() {
+  const container = document.getElementById('logContainer');
+  container.innerHTML = eventLogs.map(item => `
+    <div class="log-item">
+      <span class="log-time">[${item.time.slice(11)}]</span>
+      <span class="log-tag tag-${item.tag}">${item.tag}</span>
+      <span class="log-msg">${item.message}</span>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

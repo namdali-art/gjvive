@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱</title>
+  <style>
+    /* ==========================================================================
+       1. 디자인 토큰 및 CSS 변수 (핑크 메인 테마 + 큰 글씨 모드 지원)
+       ========================================================================== */
+    :root {
+      --primary: #db2777;          /* 메인 로즈 핑크 */
+      --primary-dark: #be185d;     /* 진한 핑크 (호버/강조) */
+      --primary-light: #fdf2f8;    /* 부드러운 핑크 배경 */
+      --primary-soft: #fce7f3;     /* 카드/배지 연핑크 */
+      --primary-border: #fbcfe8;   /* 연핑크 테두리 */
+      --accent: #e11d48;           /* 포인트 코랄 로즈 */
+
+      --bg-page: #fff8fb;          /* 전체 페이지 배경 */
+      --bg-card: #ffffff;          /* 카드 배경 */
+      --text-main: #1f2937;        /* 기본 본문 진회색 */
+      --text-sub: #4b5563;         /* 보조 설명 회색 */
+      --text-muted: #6b7280;       /* 흐린 텍스트 */
+      --border-color: #f3e8ee;     /* 기본 구분선 */
+
+      /* 상태 색상 (명확한 시인성) */
+      --status-ok-bg: #dcfce7;
+      --status-ok-text: #166534;
+      --status-ok-border: #86efac;
+
+      --status-warn-bg: #fef3c7;
+      --status-warn-text: #92400e;
+      --status-warn-border: #fcd34d;
+
+      --status-danger-bg: #fee2e2;
+      --status-danger-text: #991b1b;
+      --status-danger-border: #fca5a5;
+
+      /* 타이포그래피 & 간격 스케일 (기본 모드) */
+      --fs-base: 16px;
+      --fs-sm: 14px;
+      --fs-lg: 19px;
+      --fs-xl: 22px;
+      --fs-2xl: 26px;
+      --btn-pad-y: 13px;
+      --btn-pad-x: 18px;
+      --card-pad: 20px;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(219, 39, 119, 0.08);
+    }
+
+    /* 큰 글씨 보기 모드 (고령층 접근성 강화) */
+    body.large-text {
+      --fs-base: 21px;
+      --fs-sm: 18px;
+      --fs-lg: 24px;
+      --fs-xl: 28px;
+      --fs-2xl: 32px;
+      --btn-pad-y: 17px;
+      --btn-pad-x: 22px;
+      --card-pad: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: var(--fs-base);
+      line-height: 1.55;
+      padding-bottom: 40px;
+      transition: font-size 0.2s ease;
+    }
+
+    /* ==========================================================================
+       2. 헤더 & 네비게이션 탭
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #db2777 0%, #e11d48 100%);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      box-shadow: 0 4px 14px rgba(190, 24, 93, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .brand-title p {
+      font-size: var(--fs-sm);
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-font-toggle {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid #fbcfe8;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-font-toggle.active {
+      background: #fef08a;
+      color: #854d0e;
+      border-color: #facc15;
+    }
+
+    .btn-font-toggle:active {
+      transform: scale(0.97);
+    }
+
+    /* 상단 탭 네비게이션 */
+    .nav-wrapper {
+      background: #ffffff;
+      border-bottom: 2px solid var(--primary-border);
+      position: sticky;
+      top: 84px;
+      z-index: 40;
+    }
+
+    body.large-text .nav-wrapper {
+      top: 96px;
+    }
+
+    .nav-tabs {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+    }
+
+    .tab-btn {
+      background: var(--primary-light);
+      color: var(--text-sub);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 1.3em;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.25);
+    }
+
+    /* ==========================================================================
+       3. 메인 컨테이너 & 공통 카드/버튼/배지 스타일
+       ========================================================================== */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: var(--card-pad);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--primary-soft);
+    }
+
+    .card-title {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 버튼 공통 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: var(--btn-pad-y) var(--btn-pad-x);
+      font-size: var(--fs-base);
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+    }
+
+    .btn-soft:hover {
+      background: #fbcfe8;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: #d1d5db;
+    }
+
+    .btn-outline:hover {
+      background: #f9fafb;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: var(--fs-sm);
+      border-radius: 10px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* 상태 배지 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      border: 1.5px solid transparent;
+    }
+
+    .badge-pink {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+    }
+
+    .badge-ok {
+      background: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border-color: var(--status-ok-border);
+    }
+
+    .badge-warn {
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border-color: var(--status-warn-border);
+    }
+
+    .badge-danger {
+      background: var(--status-danger-bg);
+      color: var(--status-danger-text);
+      border-color: var(--status-danger-border);
+    }
+
+    /* ==========================================================================
+       4. 누락 재알림 배너 & 토스트 메시지
+       ========================================================================== */
+    .alert-banner {
+      background: linear-gradient(90deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 2px solid #fb7185;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.14);
+    }
+
+    .alert-banner.show {
+      display: flex;
+      animation: pulseBorder 1.8s infinite;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: #fb7185; }
+      50% { border-color: #e11d48; }
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 92%;
+      max-width: 480px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1f2937;
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      border-left: 6px solid var(--primary);
+      animation: slideUp 0.25s ease;
+    }
+
+    .toast.success { border-left-color: #22c55e; }
+    .toast.warn { border-left-color: #f59e0b; }
+    .toast.danger { border-left-color: #ef4444; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. 오늘의 복약 탭 (순응도 요약, 날짜 선택, 시간대별 카드)
+       ========================================================================== */
+    .today-hero {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .date-picker-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary-border);
+    }
+
+    .date-picker-box input[type="date"] {
+      border: none;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: transparent;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1.5px solid var(--primary-border);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 18px;
+      background: #fce7f3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #db2777);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+
+    .time-slot-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .time-slot-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .slot-card {
+      background: #ffffff;
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .slot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--primary-soft);
+    }
+
+    .slot-title {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .med-check-item {
+      background: #fffafb;
+      border: 1.5px solid #f3e8ee;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .med-check-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .med-check-item.taken {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .med-item-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .med-name {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .med-check-item.taken .med-name {
+      color: #166534;
+    }
+
+    .med-meta {
+      font-size: var(--fs-sm);
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .med-memo {
+      font-size: var(--fs-sm);
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 5px 9px;
+      border-radius: 8px;
+      margin-top: 5px;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       6. 약물 등록/관리 & AI 다제약물 분석 폼
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-weight: 800;
+      font-size: var(--fs-base);
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: var(--fs-base);
+      font-family: inherit;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fffafb;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .checkbox-group {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .time-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 10px;
+      border: 2px solid var(--primary-border);
+      border-radius: 12px;
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .time-chip input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .time-chip.checked {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* 검색 및 필터 바 */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary-border);
+      background: #ffffff;
+      color: var(--text-sub);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* AI 다제약물 진단 카드 */
+    .ai-box {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 100%);
+      border: 2px solid #f472b6;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .ai-finding {
+      background: #ffffff;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .ai-finding.warn { border-left-color: #f59e0b; }
+    .ai-finding.danger { border-left-color: #dc2626; }
+    .ai-finding.ok { border-left-color: #16a34a; }
+
+    /* ==========================================================================
+       7. 건강 수치 기록 및 가이드
+       ========================================================================== */
+    .guide-result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid var(--primary-border);
+      background: var(--primary-light);
+    }
+
+    .health-record-item {
+      border: 1.5px solid #f3e8ee;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       8. 요약 리포트 & 보호자/보건소 알림 로그
+       ========================================================================== */
+    .report-card-printable {
+      background: #ffffff;
+      border: 2.5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .report-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    @media (min-width: 640px) {
+      .report-summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stat-tile {
+      background: var(--primary-light);
+      border: 1.5px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-tile .stat-label {
+      font-size: var(--fs-sm);
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .stat-tile .stat-val {
+      font-size: var(--fs-xl);
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .log-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffafb;
+      border: 1.5px solid #f3e8ee;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       9. 커스텀 모달 (확인/경고창 - alert/confirm 대체)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      border: 2px solid var(--primary-border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-title {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: var(--fs-base);
+      color: var(--text-main);
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* ==========================================================================
+       10. 푸터 & 인쇄 전용 스타일 (@media print)
+       ========================================================================== */
+    .app-footer {
+      max-width: 980px;
+      margin: 24px auto 0;
+      padding: 18px 16px;
+      text-align: center;
+      border-top: 2px solid var(--primary-border);
+      color: var(--text-sub);
+      font-size: var(--fs-sm);
+    }
+
+    .disclaimer-box {
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      color: #881337;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        font-size: 14px !important;
+      }
+      .app-header, .nav-wrapper, .no-print, .toast-container, .modal-backdrop {
+        display: none !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #panel-report {
+        display: block !important;
+      }
+      .report-card-printable {
+        border: 2px solid #000000 !important;
+        box-shadow: none !important;
+      }
+      .app-footer {
+        display: block !important;
+        margin-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-area">
+        <div class="brand-badge" aria-hidden="true">💊</div>
+        <div class="brand-title">
+          <h1>공주시민 AI 복약·건강 돌봄</h1>
+          <p>공주정보고 보건간호과 · 공주시민 맞춤형 스마트 복약 알리미</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnLargeText" class="btn-font-toggle" aria-pressed="false">
+          🔍 큰 글씨 보기: 꺼짐
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 탭 메뉴 -->
+  <nav class="nav-wrapper" aria-label="주요 메뉴">
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="today">
+        <span class="tab-icon">⏰</span>
+        <span>오늘의 복약</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="meds">
+        <span class="tab-icon">💊</span>
+        <span>약물 관리·AI</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="health">
+        <span class="tab-icon">🩺</span>
+        <span>건강 수치</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="report">
+        <span class="tab-icon">📋</span>
+        <span>요약·알림로그</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="container">
+
+    <!-- 누락 약물 재알림 상단 배너 -->
+    <div id="missedAlertBanner" class="alert-banner" role="alert">
+      <div>
+        <strong style="color:#9f1239; font-size:var(--fs-lg);">🔔 미복용 약물 재알림 안내</strong>
+        <p id="missedAlertText" style="margin-top:4px; color:#881337; font-weight:700;"></p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnNotifyGuardianQuick" class="btn btn-danger btn-sm">
+          📢 보호자/보건소 알림 기록
+        </button>
+        <button type="button" id="btnCloseBanner" class="btn btn-outline btn-sm">닫기</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         [탭 1] 오늘의 복약 (시간대별 복약 체크, 날짜별 이력, 누락 재알림)
+         ======================================================================== -->
+    <section id="panel-today" class="tab-panel active">
+      <div class="today-hero">
+        <div class="hero-top">
+          <div>
+            <span class="badge badge-pink">🌸 공주시민 맞춤 복약 체크</span>
+            <h2 id="selectedDateTitle" style="font-size:var(--fs-xl); font-weight:900; color:var(--primary-dark); margin-top:6px;">
+              오늘의 복약 일정
+            </h2>
+          </div>
+          <div class="date-picker-box">
+            <label for="historyDateInput" style="font-weight:800; color:var(--primary-dark);">📅 날짜 선택:</label>
+            <input type="date" id="historyDateInput" />
+            <button type="button" id="btnGoToday" class="btn btn-soft btn-sm">오늘</button>
+          </div>
+        </div>
+
+        <!-- 복약 순응도 프로그레스 바 -->
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span id="complianceLabel">복약 완료율: 0% (0 / 0건)</span>
+            <span id="complianceBadge" class="badge badge-pink">확인 중</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="complianceBar" class="progress-bar-fill"></div>
+          </div>
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="btnTestReminder" class="btn btn-primary btn-sm">
+              🔔 시간대별 알림 테스트 / 누락 약물 재알림 확인
+            </button>
+            <button type="button" id="btnSendCheckInLog" class="btn btn-soft btn-sm">
+              💌 보호자·보건담당자 안부 알림 남기기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시간대별(아침/점심/저녁/취침 전) 복약 카드 그리드 -->
+      <div id="timeSlotGrid" class="time-slot-grid"></div>
+    </section>
+
+    <!-- ========================================================================
+         [탭 2] 약물 등록/관리 & AI 다제약물·상호작용 분석
+         ======================================================================== -->
+    <section id="panel-meds" class="tab-panel">
+      <!-- AI 다제약물 및 중복/상호작용 자동 진단 카드 -->
+      <div class="ai-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 class="card-title">🤖 AI 다제약물 · 중복/상호작용 보건간호 분석</h2>
+          <span id="aiMedCountBadge" class="badge badge-pink">등록 약물 0종</span>
+        </div>
+        <p style="font-size:var(--fs-sm); color:var(--text-sub); margin-top:4px;">
+          등록된 약물의 개수, 동일 효능군 중복, 주의가 필요한 상호작용 조합을 자동으로 점검합니다.
+        </p>
+        <div id="aiAnalysisResults"></div>
+      </div>
+
+      <!-- 약물 등록 및 수정 폼 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 id="medFormTitle" class="card-title">➕ 새 복용 약물 등록하기</h2>
+          <button type="button" id="btnCancelEditMed" class="btn btn-outline btn-sm" style="display:none;">
+            수정 취소
+          </button>
+        </div>
+        <form id="medForm" novalidate>
+          <input type="hidden" id="editMedId" value="" />
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="medName" class="form-label">약물명 (필수) *</label>
+              <input type="text" id="medName" class="form-control" placeholder="예: 암로디핀정 (혈압약)" required />
+            </div>
+            <div class="form-group">
+              <label for="medCategory" class="form-label">효능 / 약물 분류</label>
+              <select id="medCategory" class="form-control">
+                <option value="혈압약">혈압약 (심혈관계)</option>
+                <option value="당뇨약">당뇨약 (혈당강하제)</option>
+                <option value="고지혈증약">고지혈증약 (이상지질혈증)</option>
+                <option value="진통소염제">진통소염제 (관절·통증)</option>
+                <option value="위장약">위장약 (소화기계)</option>
+                <option value="영양제/기타">영양제 / 기타 처방약</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2" style="margin-top:14px;">
+            <div class="form-group">
+              <label for="medDosage" class="form-label">1회 복용량</label>
+              <input type="text" id="medDosage" class="form-control" placeholder="예: 1정, 1포, 반 알" value="1정" />
+            </div>
+            <div class="form-group">
+              <label for="medCondition" class="form-label">복용 조건 (식사 기준)</label>
+              <select id="medCondition" class="form-control">
+                <option value="식후 30분">식후 30분</option>
+                <option value="식사 직후">식사 직후</option>
+                <option value="식전 30분">식전 30분</option>
+                <option value="공복 복용">공복 복용</option>
+                <option value="식사 무관">식사 무관</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <span class="form-label">복용 시간대 선택 (1개 이상 필수) *</span>
+            <div class="checkbox-group" id="timeSlotCheckboxes">
+              <label class="time-chip">
+                <input type="checkbox" name="medTimes" value="아침" /> 🌅 아침
+              </label>
+              <label class="time-chip">
+                <input type="checkbox" name="medTimes" value="점심" /> ☀️ 점심
+              </label>
+              <label class="time-chip">
+                <input type="checkbox" name="medTimes" value="저녁" /> 🌇 저녁
+              </label>
+              <label class="time-chip">
+                <input type="checkbox" name="medTimes" value="취침 전" /> 🌙 취침 전
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label for="medMemo" class="form-label">주의사항 / 복약 메모</label>
+            <input type="text" id="medMemo" class="form-control" placeholder="예: 자몽주스 피하기, 어지러움 주의, 충분한 물과 함께 복용" />
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="submit" id="btnSaveMed" class="btn btn-primary btn-block">
+              💾 약물 일정 저장하기
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 등록된 약물 목록 (검색 및 시간대 필터) -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📑 등록된 복용 약물 목록</h2>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="medSearchInput" class="form-control" placeholder="🔍 약물명, 효능분류, 메모로 빠르게 검색하세요..." />
+          <div class="filter-pills" id="medTimeFilterPills">
+            <button type="button" class="pill-btn active" data-filter="전체">전체 시간대</button>
+            <button type="button" class="pill-btn" data-filter="아침">🌅 아침</button>
+            <button type="button" class="pill-btn" data-filter="점심">☀️ 점심</button>
+            <button type="button" class="pill-btn" data-filter="저녁">🌇 저녁</button>
+            <button type="button" class="pill-btn" data-filter="취침 전">🌙 취침 전</button>
+          </div>
+        </div>
+        <div id="registeredMedList"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         [탭 3] 건강 수치 입력 및 조건별 보건간호 가이드
+         ======================================================================== -->
+    <section id="panel-health" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🩺 오늘의 건강 수치 기록 (혈압 · 혈당 · 체온)</h2>
+          <span class="badge badge-pink">자동 저장</span>
+        </div>
+        <p style="font-size:var(--fs-sm); color:var(--text-sub); margin-bottom:14px;">
+          측정한 항목만 입력해도 저장됩니다. 입력 즉시 보건간호 기준에 따른 맞춤형 건강 가이드를 안내해 드립니다.
+        </p>
+
+        <form id="healthForm" novalidate>
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="bpSys" class="form-label">수축기 혈압 (최고 혈압, mmHg)</label>
+              <input type="number" id="bpSys" class="form-control" placeholder="예: 125" min="40" max="280" />
+            </div>
+            <div class="form-group">
+              <label for="bpDia" class="form-label">이완기 혈압 (최저 혈압, mmHg)</label>
+              <input type="number" id="bpDia" class="form-control" placeholder="예: 80" min="25" max="180" />
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3" style="margin-top:14px;">
+            <div class="form-group">
+              <label for="bloodSugar" class="form-label">혈당 수치 (mg/dL)</label>
+              <input type="number" id="bloodSugar" class="form-control" placeholder="예: 105" min="20" max="700" />
+            </div>
+            <div class="form-group">
+              <label for="sugarTiming" class="form-label">혈당 측정 시점</label>
+              <select id="sugarTiming" class="form-control">
+                <option value="공복">공복 (8시간 이상 금식)</option>
+                <option value="식후 2시간">식후 2시간</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bodyTemp" class="form-label">체온 (℃)</label>
+              <input type="number" step="0.1" id="bodyTemp" class="form-control" placeholder="예: 36.5" min="33" max="42.5" />
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn btn-primary btn-block">
+              🩺 건강 수치 저장 및 맞춤형 가이드 확인
+            </button>
+          </div>
+        </form>
+
+        <!-- 방금 입력한 수치에 대한 실시간 보건 가이드 출력 영역 -->
+        <div id="latestHealthGuide" class="guide-result-box" style="display:none;"></div>
+      </div>
+
+      <!-- 건강 수치 누적 기록 목록 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📈 최근 건강 수치 측정 이력</h2>
+          <span id="healthCountBadge" class="badge badge-pink">총 0건</span>
+        </div>
+        <div id="healthHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         [탭 4] 복약·건강 요약 리포트 (복사/인쇄) & 보호자/보건소 알림 로그
+         ======================================================================== -->
+    <section id="panel-report" class="tab-panel">
+      <!-- 진료·상담용 요약 리포트 카드 -->
+      <div class="card">
+        <div class="card-header no-print">
+          <h2 class="card-title">📋 진료 · 보건소 상담용 요약 리포트</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnCopyReport" class="btn btn-primary btn-sm">
+              📋 요약 텍스트 복사하기
+            </button>
+            <button type="button" id="btnPrintReport" class="btn btn-soft btn-sm">
+              🖨️ 인쇄하기
+            </button>
+          </div>
+        </div>
+
+        <div id="printableReportArea" class="report-card-printable">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid var(--primary-soft); padding-bottom:12px;">
+            <div>
+              <span class="badge badge-pink">공주시민 복약·건강 상담 요약서</span>
+              <h3 style="font-size:var(--fs-xl); font-weight:900; color:var(--primary-dark); margin-top:6px;">
+                복약 순응도 및 건강 상태 요약 리포트
+              </h3>
+            </div>
+            <div style="text-align:right; font-size:var(--fs-sm); color:var(--text-sub);">
+              <div>기준일: <strong id="reportDateText"></strong></div>
+              <div>작성: 공주정보고 보건간호과 복약돌봄 웹앱</div>
+            </div>
+          </div>
+
+          <div class="report-summary-grid">
+            <div class="stat-tile">
+              <div class="stat-label">오늘 복약 순응도</div>
+              <div id="repCompliance" class="stat-val">0% (0/0)</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">등록된 총 약물</div>
+              <div id="repMedTotal" class="stat-val">0종</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">미복용 약물 건수</div>
+              <div id="repMissedTotal" class="stat-val" style="color:#e11d48;">0건</div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <h4 style="font-weight:800; color:var(--primary-dark); margin-bottom:6px;">1. 현재 복용 중인 약물 및 오늘 복용 여부</h4>
+            <div id="repMedDetails" style="font-size:var(--fs-sm); background:#fffafb; padding:12px; border-radius:10px; border:1px solid var(--primary-border);"></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <h4 style="font-weight:800; color:var(--primary-dark); margin-bottom:6px;">2. 최근 측정 건강 수치 (혈압 · 혈당 · 체온)</h4>
+            <div id="repHealthDetails" style="font-size:var(--fs-sm); background:#fffafb; padding:12px; border-radius:10px; border:1px solid var(--primary-border);"></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <h4 style="font-weight:800; color:var(--primary-dark); margin-bottom:6px;">3. AI 다제약물 · 주의사항 요약</h4>
+            <div id="repAiDetails" style="font-size:var(--fs-sm); background:#fffafb; padding:12px; border-radius:10px; border:1px solid var(--primary-border);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 보호자 / 보건기관 알림 로그 -->
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title">📢 보호자 · 공주시 보건기관 알림 로그</h2>
+          <button type="button" id="btnManualGuardianAlert" class="btn btn-soft btn-sm">
+            + 현재 상태 보호자 전송 기록
+          </button>
+        </div>
+        <p style="font-size:var(--fs-sm); color:var(--text-sub); margin-bottom:12px;">
+          복약 완료, 누락 재알림 발생, 안부 전송 시 보호자 및 공주시 보건소/보건지소 담당자 확인용 로그가 자동 저장됩니다.
+        </p>
+        <div id="notificationLogList"></div>
+      </div>
+
+      <!-- 데이터 백업/초기화 관리 (확인 절차 포함) -->
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title">⚙️ 데이터 관리 (샘플 복원 / 전체 초기화)</h2>
+        </div>
+        <p style="font-size:var(--fs-sm); color:var(--text-sub); margin-bottom:12px;">
+          모든 기록은 현재 기기 브라우저(localStorage)에 자동 저장됩니다. 실습 시연용 샘플로 되돌리거나 전체 데이터를 초기화할 수 있습니다.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="btnRestoreSample" class="btn btn-soft btn-sm">
+            🔄 공주시민 기본 샘플 데이터 복원
+          </button>
+          <button type="button" id="btnResetAllData" class="btn btn-danger btn-sm">
+            🗑️ 모든 데이터 전체 초기화
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 필수 안내 문구 푸터 -->
+  <footer class="app-footer">
+    <div class="disclaimer-box">
+      ⚕️ 본 웹앱은 복약 일정 관리 및 건강 기록 보조 도구이며, 정확한 진단과 처방은 의사·약사·보건의료 전문가와 상담하세요.
+    </div>
+    <p>공주정보고등학교 3학년 보건간호과 · 공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱</p>
+  </footer>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- 커스텀 확인/경고 모달 -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">안내</h3>
+      <p id="modalBody" class="modal-body"></p>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       공주시민과 함께하는 AI 기반 복약 관리 및 약물 알림 웹앱 (Core JS)
+       - 외부 라이브러리 없이 순수 JavaScript + Web Audio API + localStorage 구현
+       ========================================================================== */
+
+    (function () {
+      "use strict";
+
+      // 1. 스토리지 키 및 상수 정의
+      const STORAGE_KEYS = {
+        MEDS: "gongju_care_meds_v1",
+        LOGS: "gongju_care_check_logs_v1",     // { "YYYY-MM-DD": { "medId_아침": "08:15" } }
+        HEALTH: "gongju_care_health_v1",
+        ALERTS: "gongju_care_alerts_v1",
+        PREFS: "gongju_care_prefs_v1"
+      };
+
+      const TIME_SLOTS = [
+        { key: "아침", icon: "🌅", desc: "오전 07:00 ~ 09:00" },
+        { key: "점심", icon: "☀️", desc: "오후 12:00 ~ 13:30" },
+        { key: "저녁", icon: "🌇", desc: "오후 18:00 ~ 20:00" },
+        { key: "취침 전", icon: "🌙", desc: "밤 21:30 ~ 23:00" }
+      ];
+
+      // 2. 오늘 날짜 유틸리티 (로컬 시간 기준 YYYY-MM-DD)
+      function getTodayStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function getNowTimeStr() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
+      function getNowDateTimeStr() {
+        return `${getTodayStr()} ${getNowTimeStr()}`;
+      }
+
+      // 3. 기본 샘플 데이터 (공주시민 고령층·만성질환자 맞춤 예시)
+      function getSampleData() {
+        const today = getTodayStr();
+        return {
+          meds: [
+            {
+              id: "med_sample_1",
+              name: "암로디핀정 5mg (혈압약)",
+              category: "혈압약",
+              dosage: "1정",
+              times: ["아침"],
+              condition: "식후 30분",
+              memo: "기상 시 어지러움 주의, 자몽주스 함께 복용 피하기"
+            },
+            {
+              id: "med_sample_2",
+              name: "메트포르민서방정 500mg (당뇨약)",
+              category: "당뇨약",
+              dosage: "1정",
+              times: ["아침", "저녁"],
+              condition: "식사 직후",
+              memo: "위장장애 예방을 위해 식사 직후 충분한 물과 복용"
+            },
+            {
+              id: "med_sample_3",
+              name: "아토르바스타틴정 10mg (고지혈증약)",
+              category: "고지혈증약",
+              dosage: "1정",
+              times: ["취침 전"],
+              condition: "식사 무관",
+              memo: "매일 일정한 저녁·취침 전 시간에 복용 권장"
+            },
+            {
+              id: "med_sample_4",
+              name: "아세클로페낙정 (관절 진통소염제)",
+              category: "진통소염제",
+              dosage: "1정",
+              times: ["아침", "저녁"],
+              condition: "식후 30분",
+              memo: "속쓰림 방지를 위해 반드시 식후 복용 (혈압약과 병용 시 혈압 확인)"
+            }
+          ],
+          checkLogs: {
+            [today]: {
+              "med_sample_1_아침": "08:10",
+              "med_sample_2_아침": "08:12"
+            }
+          },
+          health: [
+            {
+              id: "hlth_sample_1",
+              dateTime: `${today} 08:20`,
+              bpSys: 128,
+              bpDia: 82,
+              bloodSugar: 112,
+              sugarTiming: "공복",
+              bodyTemp: 36.5,
+              summaryStatus: "정상·양호",
+              guideText: "혈압과 공복 혈당, 체온이 안정적인 범위입니다. 현재처럼 규칙적인 식사와 복약을 유지하세요."
+            }
+          ],
+          alerts: [
+            {
+              id: "alrt_sample_1",
+              time: `${today} 08:15`,
+              target: "보호자(자녀) · 공주시 보건소 방문간호팀",
+              type: "복약완료",
+              message: "아침 혈압약·당뇨약 복용 완료 체크가 확인되었습니다."
+            }
+          ]
+        };
+      }
+
+      // 4. 애플리케이션 상태 관리
+      let state = {
+        meds: [],
+        checkLogs: {},
+        health: [],
+        alerts: [],
+        prefs: { largeText: false },
+        selectedDate: getTodayStr(),
+        medSearchQuery: "",
+        medTimeFilter: "전체"
+      };
+
+      // 5. localStorage 안전 로드 및 저장
+      function loadState() {
+        try {
+          const rawMeds = localStorage.getItem(STORAGE_KEYS.MEDS);
+          const rawLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+          const rawHealth = localStorage.getItem(STORAGE_KEYS.HEALTH);
+          const rawAlerts = localStorage.getItem(STORAGE_KEYS.ALERTS);
+          const rawPrefs = localStorage.getItem(STORAGE_KEYS.PREFS);
+
+          if (!rawMeds && !rawLogs && !rawHealth && !rawAlerts) {
+            // 최초 실행 시 샘플 데이터 자동 세팅
+            const sample = getSampleData();
+            state.meds = sample.meds;
+            state.checkLogs = sample.checkLogs;
+            state.health = sample.health;
+            state.alerts = sample.alerts;
+            saveAllState();
+          } else {
+            const parsedMeds = rawMeds ? JSON.parse(rawMeds) : [];
+            const parsedLogs = rawLogs ? JSON.parse(rawLogs) : {};
+            const parsedHealth = rawHealth ? JSON.parse(rawHealth) : [];
+            const parsedAlerts = rawAlerts ? JSON.parse(rawAlerts) : [];
+            state.meds = Array.isArray(parsedMeds) ? parsedMeds.filter((m) => m && m.id && Array.isArray(m.times)) : [];
+            state.checkLogs = parsedLogs && typeof parsedLogs === "object" && !Array.isArray(parsedLogs) ? parsedLogs : {};
+            state.health = Array.isArray(parsedHealth) ? parsedHealth : [];
+            state.alerts = Array.isArray(parsedAlerts) ? parsedAlerts : [];
+          }
+
+          if (rawPrefs) {
+            state.prefs = JSON.parse(rawPrefs);
+          }
+        } catch (err) {
+          console.error("데이터 불러오기 오류:", err);
+          showToast("저장된 데이터를 불러오는 중 문제가 발생하여 기본 상태로 복구했습니다.", "warn");
+        }
+      }
+
+      function saveAllState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.MEDS, JSON.stringify(state.meds));
+          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.checkLogs));
+          localStorage.setItem(STORAGE_KEYS.HEALTH, JSON.stringify(state.health));
+          localStorage.setItem(STORAGE_KEYS.ALERTS, JSON.stringify(state.alerts));
+          localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(state.prefs));
+        } catch (err) {
+          console.error("데이터 저장 오류:", err);
+          showToast("브라우저 저장 공간 오류로 기록 저장에 실패했습니다.", "danger");
+        }
+      }
+
+      // 6. 시각·청각 피드백 (토스트 + Web Audio API 알림음)
+      function showToast(message, variant = "info") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast ${variant}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.25s ease";
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      function playGentleBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          // 부드러운 2단 알림 차임음 (880Hz -> 1174Hz)
+          [880, 1174.66].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.18 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.18);
+            osc.stop(now + idx * 0.18 + 0.38);
+          });
+        } catch (e) {
+          // 오디오 권한 제한 환경 무시
+        }
+      }
+
+      // 7. 커스텀 모달 (alert() / confirm() 대체)
+      function openModal({ title, body, confirmText = "확인", cancelText = null, danger = false, onConfirm = null }) {
+        const backdrop = document.getElementById("customModal");
+        const titleEl = document.getElementById("modalTitle");
+        const bodyEl = document.getElementById("modalBody");
+        const actionsEl = document.getElementById("modalActions");
+
+        titleEl.textContent = title;
+        bodyEl.textContent = body;
+        actionsEl.innerHTML = "";
+
+        if (cancelText) {
+          const btnCancel = document.createElement("button");
+          btnCancel.type = "button";
+          btnCancel.className = "btn btn-outline btn-sm";
+          btnCancel.textContent = cancelText;
+          btnCancel.onclick = () => backdrop.classList.remove("open");
+          actionsEl.appendChild(btnCancel);
+        }
+
+        const btnOk = document.createElement("button");
+        btnOk.type = "button";
+        btnOk.className = `btn ${danger ? "btn-danger" : "btn-primary"} btn-sm`;
+        btnOk.textContent = confirmText;
+        btnOk.onclick = () => {
+          backdrop.classList.remove("open");
+          if (typeof onConfirm === "function") onConfirm();
+        };
+        actionsEl.appendChild(btnOk);
+
+        backdrop.classList.add("open");
+      }
+
+      // 8. 보호자 / 보건기관 알림 로그 기록 함수
+      function addNotificationLog(type, message, target = "보호자 · 공주시 보건기관 담당자") {
+        state.alerts.unshift({
+          id: "alrt_" + Date.now(),
+          time: getNowDateTimeStr(),
+          target,
+          type,
+          message
+        });
+        if (state.alerts.length > 50) {
+          state.alerts = state.alerts.slice(0, 50);
+        }
+        saveAllState();
+        renderNotificationLogs();
+      }
+
+      // 9. 큰 글씨 모드 적용
+      function applyLargeTextPref() {
+        const btn = document.getElementById("btnLargeText");
+        if (state.prefs.largeText) {
+          document.body.classList.add("large-text");
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
+          btn.textContent = "🔍 큰 글씨 보기: 켜짐";
+        } else {
+          document.body.classList.remove("large-text");
+          btn.classList.remove("active");
+          btn.setAttribute("aria-pressed", "false");
+          btn.textContent = "🔍 큰 글씨 보기: 꺼짐";
+        }
+      }
+
+      // ========================================================================
+      // 10. [렌더링 1] 오늘의 복약 (시간대별 카드 및 순응도 계산)
+      // ========================================================================
+      function getDailyScheduleStats(dateStr) {
+        const dayLog = state.checkLogs[dateStr] || {};
+        let totalCount = 0;
+        let takenCount = 0;
+        const missedList = [];
+
+        TIME_SLOTS.forEach((slot) => {
+          const slotMeds = state.meds.filter((m) => m.times.includes(slot.key));
+          slotMeds.forEach((med) => {
+            totalCount++;
+            const checkKey = `${med.id}_${slot.key}`;
+            if (dayLog[checkKey]) {
+              takenCount++;
+            } else {
+              missedList.push({ slot: slot.key, med });
+            }
+          });
+        });
+
+        const percent = totalCount === 0 ? 0 : Math.round((takenCount / totalCount) * 100);
+        return { totalCount, takenCount, percent, missedList, dayLog };
+      }
+
+      function renderTodaySchedule() {
+        const dateStr = state.selectedDate;
+        const isToday = dateStr === getTodayStr();
+        const titleEl = document.getElementById("selectedDateTitle");
+        titleEl.textContent = isToday
+          ? `오늘(${dateStr})의 복약 일정`
+          : `과거 기록 조회 (${dateStr})`;
+
+        const { totalCount, takenCount, percent, dayLog } = getDailyScheduleStats(dateStr);
+
+        // 순응도 프로그레스 바 업데이트
+        document.getElementById("complianceLabel").textContent =
+          `복약 완료율: ${percent}% (${takenCount} / ${totalCount}건)`;
+        document.getElementById("complianceBar").style.width = `${percent}%`;
+
+        const badgeEl = document.getElementById("complianceBadge");
+        if (totalCount === 0) {
+          badgeEl.className = "badge badge-pink";
+          badgeEl.textContent = "등록 약물 없음";
+        } else if (percent === 100) {
+          badgeEl.className = "badge badge-ok";
+          badgeEl.textContent = "🎉 모두 복용 완료!";
+        } else if (percent >= 50) {
+          badgeEl.className = "badge badge-warn";
+          badgeEl.textContent = "진행 중";
+        } else {
+          badgeEl.className = "badge badge-danger";
+          badgeEl.textContent = "복약 확인 필요";
+        }
+
+        // 시간대별 카드 렌더링
+        const gridEl = document.getElementById("timeSlotGrid");
+        gridEl.innerHTML = "";
+
+        TIME_SLOTS.forEach((slot) => {
+          const slotMeds = state.meds.filter((m) => m.times.includes(slot.key));
+          const slotCard = document.createElement("div");
+          slotCard.className = "slot-card";
+
+          const doneInSlot = slotMeds.filter((m) => dayLog[`${m.id}_${slot.key}`]).length;
+
+          slotCard.innerHTML = `
+            <div class="slot-header">
+              <div>
+                <div class="slot-title">${slot.icon} ${slot.key} 복약</div>
+                <div style="font-size:var(--fs-sm); color:var(--text-muted);">${slot.desc}</div>
+              </div>
+              <span class="badge ${slotMeds.length > 0 && doneInSlot === slotMeds.length ? "badge-ok" : "badge-pink"}">
+                ${doneInSlot} / ${slotMeds.length} 완료
+              </span>
+            </div>
+          `;
+
+          if (slotMeds.length === 0) {
+            const emptyP = document.createElement("p");
+            emptyP.style.color = "var(--text-muted)";
+            emptyP.style.fontSize = "var(--fs-sm)";
+            emptyP.style.padding = "12px 4px";
+            emptyP.textContent = `${slot.key} 시간대에 예정된 약물이 없습니다.`;
+            slotCard.appendChild(emptyP);
+          } else {
+            slotMeds.forEach((med) => {
+              const checkKey = `${med.id}_${slot.key}`;
+              const takenTime = dayLog[checkKey];
+              const isTaken = Boolean(takenTime);
+
+              const itemDiv = document.createElement("div");
+              itemDiv.className = `med-check-item ${isTaken ? "taken" : ""}`;
+
+              itemDiv.innerHTML = `
+                <div class="med-item-info">
+                  <div>
+                    <div class="med-name">${escapeHtml(med.name)}</div>
+                    <div class="med-meta">
+                      분류: <strong>${escapeHtml(med.category)}</strong> · 1회 <strong>${escapeHtml(med.dosage)}</strong> · ${escapeHtml(med.condition)}
+                    </div>
+                    ${med.memo ? `<div class="med-memo">💡 ${escapeHtml(med.memo)}</div>` : ""}
+                  </div>
+                  <span class="badge ${isTaken ? "badge-ok" : "badge-warn"}">
+                    ${isTaken ? `✅ ${takenTime} 완료` : "⏳ 미복용"}
+                  </span>
+                </div>
+              `;
+
+              const actionBtn = document.createElement("button");
+              actionBtn.type = "button";
+              if (isTaken) {
+                actionBtn.className = "btn btn-outline btn-block";
+                actionBtn.textContent = "↩️ 복용 체크 취소하기";
+                actionBtn.onclick = () => toggleMedCheck(dateStr, med, slot.key, false);
+              } else {
+                actionBtn.className = "btn btn-success btn-block";
+                actionBtn.textContent = "✅ 지금 복용 완료 체크하기";
+                actionBtn.onclick = () => toggleMedCheck(dateStr, med, slot.key, true);
+              }
+
+              itemDiv.appendChild(actionBtn);
+              slotCard.appendChild(itemDiv);
+            });
+          }
+
+          gridEl.appendChild(slotCard);
+        });
+      }
+
+      function toggleMedCheck(dateStr, med, slotKey, markTaken) {
+        if (!state.checkLogs[dateStr]) {
+          state.checkLogs[dateStr] = {};
+        }
+        const checkKey = `${med.id}_${slotKey}`;
+
+        if (markTaken) {
+          const timeNow = getNowTimeStr();
+          state.checkLogs[dateStr][checkKey] = timeNow;
+          playGentleBeep();
+          showToast(`[${slotKey}] ${med.name} 복용 완료로 기록되었습니다!`, "success");
+          addNotificationLog(
+            "복약완료",
+            `${dateStr} [${slotKey}] ${med.name} (${med.dosage}) 복용 완료 (${timeNow})`
+          );
+        } else {
+          delete state.checkLogs[dateStr][checkKey];
+          showToast(`[${slotKey}] ${med.name} 복용 체크가 취소되었습니다.`, "warn");
+        }
+
+        saveAllState();
+        renderTodaySchedule();
+        renderReport();
+      }
+
+      // 누락 약물 재알림 확인 및 시각/청각 알림
+      const SLOT_END_MINUTES = { "아침": 9 * 60, "점심": 13 * 60 + 30, "저녁": 20 * 60, "취침 전": 23 * 60 };
+
+      function triggerMissedReminder(autoTriggered = false) {
+        const today = getTodayStr();
+        const { totalCount, missedList: allMissed } = getDailyScheduleStats(today);
+        // 아직 복용 시간대가 오지 않은 약은 미복용으로 알리지 않음
+        const now = new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const missedList = allMissed.filter((item) => SLOT_END_MINUTES[item.slot] <= nowMinutes);
+
+        if (totalCount === 0) {
+          if (!autoTriggered) {
+            showToast("등록된 약물이 없습니다. '약물 관리·AI' 탭에서 약물을 등록해주세요.", "warn");
+          }
+          return;
+        }
+
+        if (missedList.length === 0) {
+          document.getElementById("missedAlertBanner").classList.remove("show");
+          if (!autoTriggered) {
+            playGentleBeep();
+            showToast("🎉 지금까지 예정된 약물을 빠짐없이 복용하셨습니다!", "success");
+          }
+          return;
+        }
+
+        const summaryStr = missedList
+          .map((item) => `[${item.slot}] ${item.med.name}`)
+          .join(", ");
+
+        const banner = document.getElementById("missedAlertBanner");
+        const textEl = document.getElementById("missedAlertText");
+        textEl.textContent = `복용 시간이 지난 미복용 약물 총 ${missedList.length}건: ${summaryStr}`;
+        banner.classList.add("show");
+
+        if (!autoTriggered) {
+          playGentleBeep();
+          showToast(`🔔 미복용 약물 ${missedList.length}건이 확인되어 재알림을 표시했습니다.`, "danger");
+          addNotificationLog(
+            "누락재알림",
+            `오늘 미복용 약물 ${missedList.length}건 재알림 발송 (${summaryStr})`
+          );
+        }
+      }
+
+      // ========================================================================
+      // 11. [렌더링 2] 약물 등록/관리 & AI 다제약물·상호작용 분석
+      // ========================================================================
+      function runAiPolypharmacyAnalysis() {
+        const meds = state.meds;
+        const countBadge = document.getElementById("aiMedCountBadge");
+        const container = document.getElementById("aiAnalysisResults");
+
+        countBadge.textContent = `등록 약물 ${meds.length}종`;
+        container.innerHTML = "";
+
+        if (meds.length === 0) {
+          container.innerHTML = `
+            <div class="ai-finding">
+              <strong>안내:</strong> 현재 등록된 약물이 없습니다. 아래에서 복용 중인 약물을 등록하시면 AI 다제약물 및 상호작용 분석이 자동으로 시작됩니다.
+            </div>
+          `;
+          return [];
+        }
+
+        const findings = [];
+
+        // ① 다제약물(Polypharmacy) 개수 점검 (보건의료 기준: 5종 이상 다제약물 주의)
+        if (meds.length >= 5) {
+          findings.push({
+            level: "danger",
+            title: `⚠️ 다제약물 복용 주의 (총 ${meds.length}종 복용 중)`,
+            desc: "5종 이상의 약물을 동시에 복용하는 '다제약물' 상태입니다. 어지럼증, 낙상, 위장장애나 약물 간 상호작용 위험이 높아지므로 진료 시 처방전 전체를 의사·약사에게 꼭 보여주세요."
+          });
+        } else {
+          findings.push({
+            level: "ok",
+            title: `✅ 복용 약물 개수 양호 (총 ${meds.length}종)`,
+            desc: "현재 등록된 약물은 5종 미만입니다. 정해진 시간과 용량을 지켜 꾸준히 복용하세요."
+          });
+        }
+
+        // ② 동일 효능군 중복 복용 점검
+        const categoryCounts = {};
+        meds.forEach((m) => {
+          categoryCounts[m.category] = (categoryCounts[m.category] || 0) + 1;
+        });
+
+        Object.entries(categoryCounts).forEach(([cat, cnt]) => {
+          if (cnt >= 2 && cat !== "영양제/기타") {
+            findings.push({
+              level: "danger",
+              title: `🚨 동일 효능군 중복 의심: [${cat}] ${cnt}종 등록됨`,
+              desc: `같은 계열의 ${cat}이 2종 이상 등록되어 있습니다. 병원이나 약국에서 중복 처방된 약이 아닌지 반드시 확인이 필요합니다.`
+            });
+          }
+        });
+
+        // ③ 주요 약물 상호작용 주의 조합 분석 (보건간호 핵심 교육 항목)
+        const hasCategory = (cat) => meds.some((m) => m.category === cat);
+        const hasKeyword = (kw) => meds.some((m) => (m.name + " " + m.memo).includes(kw));
+
+        if (hasCategory("혈압약") && hasCategory("진통소염제")) {
+          findings.push({
+            level: "warn",
+            title: "⚡ 상호작용 주의: [혈압약] + [진통소염제] 병용",
+            desc: "소염진통제(NSAIDs)는 혈압약의 혈압 강하 효과를 떨어뜨리고 신장(콩팥)에 부담을 줄 수 있습니다. 임의로 진통제를 추가 복용하지 마시고 혈압 변화를 자주 체크하세요."
+          });
+        }
+
+        if (hasCategory("당뇨약") && (hasKeyword("감기") || hasKeyword("스테로이드"))) {
+          findings.push({
+            level: "warn",
+            title: "⚡ 혈당 변동 주의: [당뇨약] 복용 중 감기약·스테로이드 주의",
+            desc: "일부 감기약 시럽이나 스테로이드 성분은 혈당을 급격히 올릴 수 있으며, 식사를 거른 상태에서 당뇨약을 복용하면 저혈당 위험이 있습니다."
+          });
+        }
+
+        if (hasCategory("고지혈증약") && hasKeyword("자몽")) {
+          findings.push({
+            level: "warn",
+            title: "🍊 음식 상호작용 주의: 고지혈증약과 자몽주스",
+            desc: "고지혈증약(스타틴 계열)이나 일부 혈압약은 자몽주스와 함께 복용 시 약물 농도가 과도하게 높아져 부작용 위험이 커집니다."
+          });
+        }
+
+        findings.forEach((f) => {
+          const div = document.createElement("div");
+          div.className = `ai-finding ${f.level}`;
+          div.innerHTML = `
+            <div style="font-weight:800; margin-bottom:4px;">${escapeHtml(f.title)}</div>
+            <div style="font-size:var(--fs-sm); color:var(--text-sub);">${escapeHtml(f.desc)}</div>
+          `;
+          container.appendChild(div);
+        });
+
+        return findings;
+      }
+
+      function renderRegisteredMedList() {
+        const listEl = document.getElementById("registeredMedList");
+        const query = state.medSearchQuery.trim().toLowerCase();
+        const timeFilter = state.medTimeFilter;
+
+        const filtered = state.meds.filter((med) => {
+          const matchTime = timeFilter === "전체" || med.times.includes(timeFilter);
+          const textPool = `${med.name} ${med.category} ${med.memo} ${med.condition}`.toLowerCase();
+          const matchQuery = !query || textPool.includes(query);
+          return matchTime && matchQuery;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <p style="text-align:center; color:var(--text-muted); padding:24px 10px;">
+              조건에 해당하는 등록 약물이 없습니다.
+            </p>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        filtered.forEach((med) => {
+          const item = document.createElement("div");
+          item.className = "med-check-item";
+          item.innerHTML = `
+            <div class="med-item-info">
+              <div>
+                <div class="med-name">${escapeHtml(med.name)}</div>
+                <div class="med-meta">
+                  <span class="badge badge-pink">${escapeHtml(med.category)}</span>
+                  · 1회 <strong>${escapeHtml(med.dosage)}</strong> · ${escapeHtml(med.condition)}
+                </div>
+                <div class="med-meta" style="margin-top:6px;">
+                  ⏰ 복용 시간: <strong>${med.times.join(", ")}</strong>
+                </div>
+                ${med.memo ? `<div class="med-memo">💡 ${escapeHtml(med.memo)}</div>` : ""}
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button type="button" class="btn btn-soft btn-sm btn-edit-med">✏️ 수정</button>
+                <button type="button" class="btn btn-outline btn-sm btn-del-med" style="color:#dc2626; border-color:#fca5a5;">🗑️ 삭제</button>
+              </div>
+            </div>
+          `;
+
+          item.querySelector(".btn-edit-med").onclick = () => startEditMed(med);
+          item.querySelector(".btn-del-med").onclick = () => confirmDeleteMed(med);
+          listEl.appendChild(item);
+        });
+      }
+
+      function startEditMed(med) {
+        document.getElementById("editMedId").value = med.id;
+        document.getElementById("medName").value = med.name;
+        document.getElementById("medCategory").value = med.category;
+        document.getElementById("medDosage").value = med.dosage;
+        document.getElementById("medCondition").value = med.condition;
+        document.getElementById("medMemo").value = med.memo || "";
+
+        document.querySelectorAll('input[name="medTimes"]').forEach((cb) => {
+          cb.checked = med.times.includes(cb.value);
+          cb.closest(".time-chip").classList.toggle("checked", cb.checked);
+        });
+
+        document.getElementById("medFormTitle").textContent = "✏️ 등록 약물 정보 수정하기";
+        document.getElementById("btnSaveMed").textContent = "💾 수정 내용 저장하기";
+        document.getElementById("btnCancelEditMed").style.display = "inline-flex";
+        document.getElementById("medName").focus();
+        showToast(`'${med.name}' 수정 모드입니다.`, "info");
+      }
+
+      function resetMedForm() {
+        document.getElementById("medForm").reset();
+        document.getElementById("editMedId").value = "";
+        document.getElementById("medDosage").value = "1정";
+        document.querySelectorAll('input[name="medTimes"]').forEach((cb) => {
+          cb.checked = false;
+          cb.closest(".time-chip").classList.remove("checked");
+        });
+        document.getElementById("medFormTitle").textContent = "➕ 새 복용 약물 등록하기";
+        document.getElementById("btnSaveMed").textContent = "💾 약물 일정 저장하기";
+        document.getElementById("btnCancelEditMed").style.display = "none";
+      }
+
+      function confirmDeleteMed(med) {
+        openModal({
+          title: "약물 삭제 확인",
+          body: `'${med.name}' 약물을 목록에서 삭제하시겠습니까?\n삭제 후에는 복약 일정에서도 제외됩니다.`,
+          confirmText: "삭제하기",
+          cancelText: "취소",
+          danger: true,
+          onConfirm: () => {
+            state.meds = state.meds.filter((m) => m.id !== med.id);
+            saveAllState();
+            renderAll();
+            showToast(`'${med.name}' 약물이 삭제되었습니다.`, "warn");
+          }
+        });
+      }
+
+      // ========================================================================
+      // 12. [렌더링 3] 건강 수치 입력 검증 및 조건별 보건간호 가이드
+      // ========================================================================
+      function evaluateHealthMetrics({ bpSys, bpDia, bloodSugar, sugarTiming, bodyTemp }) {
+        const guides = [];
+        let worstLevel = "ok"; // ok < warn < danger
+
+        const upgradeLevel = (lvl) => {
+          if (lvl === "danger") worstLevel = "danger";
+          else if (lvl === "warn" && worstLevel === "ok") worstLevel = "warn";
+        };
+
+        // 1) 혈압 판정 (대한고혈압학회 및 보건간호 기준)
+        if (bpSys !== null && bpDia !== null) {
+          if (bpSys >= 180 || bpDia >= 120) {
+            upgradeLevel("danger");
+            guides.push(`🚨 [고혈압 위기 주의: ${bpSys}/${bpDia} mmHg] 혈압이 매우 높습니다. 안정을 취한 뒤 5분 후 재측정하시고, 두통·흉통·어지럼증이 동반되면 즉시 의료기관이나 119에 연락하세요.`);
+          } else if (bpSys >= 140 || bpDia >= 90) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [높은 혈압 주의: ${bpSys}/${bpDia} mmHg] 고혈압 관리 범위입니다. 5분간 편안히 휴식 후 다시 측정해 보시고, 짠 음식(나트륨)을 줄이며 혈압약을 빠짐없이 복용하세요.`);
+          } else if (bpSys >= 120 || bpDia >= 80) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [혈압 주의·전단계: ${bpSys}/${bpDia} mmHg] 정상보다 높은 주의 단계입니다. 짠 음식을 줄이고 규칙적인 운동과 함께 혈압을 자주 측정해 변화를 확인하세요.`);
+          } else if (bpSys < 90 || bpDia < 60) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [낮은 혈압 주의: ${bpSys}/${bpDia} mmHg] 저혈압 범위입니다. 갑자기 일어날 때 어지럼증(기립성 저혈압)으로 낙상할 수 있으니 천천히 움직이고 수분을 섭취하세요.`);
+          } else {
+            guides.push(`✅ [혈압 정상: ${bpSys}/${bpDia} mmHg] 안정적인 혈압 수치입니다.`);
+          }
+        }
+
+        // 2) 혈당 판정
+        if (bloodSugar !== null) {
+          if (bloodSugar < 70) {
+            upgradeLevel("danger");
+            guides.push(`🚨 [저혈당 위험: ${bloodSugar} mg/dL] 저혈당 수치입니다! 식은땀·손떨림·어지럼증이 있다면 즉시 사탕 3~4개나 주스 반 잔(단순당 15~20g)을 섭취하고 15분 후 혈당을 다시 확인하세요.`);
+          } else if (sugarTiming === "공복" && bloodSugar >= 126) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [공복 혈당 높음: ${bloodSugar} mg/dL] 공복 혈당 관리 기준(126 mg/dL 이상)을 초과했습니다. 식사량과 당류 섭취를 점검하고 당뇨약 복용 여부를 확인하세요.`);
+          } else if (sugarTiming === "식후 2시간" && bloodSugar >= 200) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [식후 혈당 높음: ${bloodSugar} mg/dL] 식후 2시간 혈당이 높습니다. 식후 20~30분 가벼운 산책이 혈당 조절에 도움이 됩니다.`);
+          } else {
+            guides.push(`✅ [혈당 양호 (${sugarTiming}): ${bloodSugar} mg/dL] 목표 범위 내 안정적인 혈당입니다.`);
+          }
+        }
+
+        // 3) 체온 판정
+        if (bodyTemp !== null) {
+          if (bodyTemp >= 38.0) {
+            upgradeLevel("danger");
+            guides.push(`🚨 [고열 주의: ${bodyTemp}℃] 38.0℃ 이상의 발열 상태입니다. 미지근한 물로 수분을 충분히 보충하고 휴식을 취하며, 열이 지속되면 보건소나 병원을 방문하세요.`);
+          } else if (bodyTemp >= 37.5) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [미열 관찰: ${bodyTemp}℃] 약간의 미열이 있습니다. 컨디션을 살피며 1~2시간 간격으로 체온을 다시 측정해 주세요.`);
+          } else if (bodyTemp < 35.5) {
+            upgradeLevel("warn");
+            guides.push(`⚠️ [저체온 주의: ${bodyTemp}℃] 체온이 낮습니다. 실내 온도를 따뜻하게 유지하고 담요 등으로 보온해 주세요.`);
+          } else {
+            guides.push(`✅ [체온 정상: ${bodyTemp}℃] 정상 체온 범위입니다.`);
+          }
+        }
+
+        const statusLabel =
+          worstLevel === "danger" ? "위험·즉시주의" :
+          worstLevel === "warn" ? "주의·관찰필요" : "정상·양호";
+
+        return { worstLevel, statusLabel, guides };
+      }
+
+      function renderHealthHistory() {
+        const listEl = document.getElementById("healthHistoryList");
+        const countBadge = document.getElementById("healthCountBadge");
+        countBadge.textContent = `총 ${state.health.length}건`;
+
+        if (state.health.length === 0) {
+          listEl.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">아직 기록된 건강 수치가 없습니다.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        state.health.forEach((rec) => {
+          const badgeClass =
+            rec.summaryStatus.includes("위험") ? "badge-danger" :
+            rec.summaryStatus.includes("주의") ? "badge-warn" : "badge-ok";
+
+          const parts = [];
+          if (rec.bpSys && rec.bpDia) parts.push(`혈압 ${rec.bpSys}/${rec.bpDia} mmHg`);
+          if (rec.bloodSugar) parts.push(`혈당(${rec.sugarTiming}) ${rec.bloodSugar} mg/dL`);
+          if (rec.bodyTemp) parts.push(`체온 ${rec.bodyTemp}℃`);
+
+          const div = document.createElement("div");
+          div.className = "health-record-item";
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="color:var(--primary-dark);">🕒 ${escapeHtml(rec.dateTime)}</strong>
+              <span class="badge ${badgeClass}">${escapeHtml(rec.summaryStatus)}</span>
+            </div>
+            <div style="font-weight:800; font-size:var(--fs-base);">${parts.join("  |  ")}</div>
+            <div style="font-size:var(--fs-sm); color:var(--text-sub); background:#fffafb; padding:9px 11px; border-radius:8px; border:1px solid #f3e8ee;">
+              ${escapeHtml(rec.guideText)}
+            </div>
+          `;
+          listEl.appendChild(div);
+        });
+      }
+
+      // ========================================================================
+      // 13. [렌더링 4] 요약 리포트 (복사/인쇄) & 보호자/보건소 알림 로그
+      // ========================================================================
+      function buildPlainSummaryText() {
+        const today = getTodayStr();
+        const stats = getDailyScheduleStats(today);
+        const latestHealth = state.health[0];
+
+        let text = `[공주시민 AI 복약·건강 돌봄 요약서]\n`;
+        text += `- 기준일시: ${getNowDateTimeStr()}\n`;
+        text += `- 오늘 복약 순응도: ${stats.percent}% (${stats.takenCount}/${stats.totalCount}건 완료)\n`;
+
+        if (stats.missedList.length > 0) {
+          text += `- 오늘 미복용 약물: ${stats.missedList.map((x) => `[${x.slot}] ${x.med.name}`).join(", ")}\n`;
+        } else if (stats.totalCount > 0) {
+          text += `- 오늘 미복용 약물: 없음 (모두 복용 완료)\n`;
+        }
+
+        text += `\n[복용 중인 약물 목록 (${state.meds.length}종)]\n`;
+        if (state.meds.length === 0) {
+          text += `- 등록된 약물 없음\n`;
+        } else {
+          state.meds.forEach((m, idx) => {
+            text += `${idx + 1}. ${m.name} [${m.category}] - ${m.dosage} (${m.times.join("/")} · ${m.condition})\n`;
+          });
+        }
+
+        text += `\n[최근 건강 수치]\n`;
+        if (!latestHealth) {
+          text += `- 기록된 건강 수치 없음\n`;
+        } else {
+          const hParts = [];
+          if (latestHealth.bpSys && latestHealth.bpDia) hParts.push(`혈압 ${latestHealth.bpSys}/${latestHealth.bpDia}mmHg`);
+          if (latestHealth.bloodSugar) hParts.push(`혈당(${latestHealth.sugarTiming}) ${latestHealth.bloodSugar}mg/dL`);
+          if (latestHealth.bodyTemp) hParts.push(`체온 ${latestHealth.bodyTemp}℃`);
+          text += `- 측정일시(${latestHealth.dateTime}): ${hParts.join(", ")} [${latestHealth.summaryStatus}]\n`;
+        }
+
+        text += `\n※ 본 요약서는 복약 일정 관리 및 건강 기록 보조 도구로 작성되었습니다.`;
+        return text;
+      }
+
+      function renderReport() {
+        const today = getTodayStr();
+        const stats = getDailyScheduleStats(today);
+
+        document.getElementById("reportDateText").textContent = today;
+        document.getElementById("repCompliance").textContent = `${stats.percent}% (${stats.takenCount}/${stats.totalCount})`;
+        document.getElementById("repMedTotal").textContent = `${state.meds.length}종`;
+        document.getElementById("repMissedTotal").textContent = `${stats.missedList.length}건`;
+
+        // 1. 약물 및 복용 현황
+        const medDiv = document.getElementById("repMedDetails");
+        if (state.meds.length === 0) {
+          medDiv.textContent = "등록된 약물이 없습니다.";
+        } else {
+          const dayLog = state.checkLogs[today] || {};
+          medDiv.innerHTML = state.meds
+            .map((m) => {
+              const slotStatuses = m.times
+                .map((t) => `${t}(${dayLog[`${m.id}_${t}`] ? "완료" : "미복용"})`)
+                .join(", ");
+              return `<div style="margin-bottom:4px;">• <strong>${escapeHtml(m.name)}</strong> [${escapeHtml(m.category)}, ${escapeHtml(m.dosage)}] : ${slotStatuses}</div>`;
+            })
+            .join("");
+        }
+
+        // 2. 최근 건강 수치
+        const healthDiv = document.getElementById("repHealthDetails");
+        if (state.health.length === 0) {
+          healthDiv.textContent = "최근 기록된 건강 수치가 없습니다.";
+        } else {
+          const latest = state.health[0];
+          const items = [];
+          if (latest.bpSys && latest.bpDia) items.push(`혈압: <strong>${latest.bpSys}/${latest.bpDia} mmHg</strong>`);
+          if (latest.bloodSugar) items.push(`혈당(${latest.sugarTiming}): <strong>${latest.bloodSugar} mg/dL</strong>`);
+          if (latest.bodyTemp) items.push(`체온: <strong>${latest.bodyTemp}℃</strong>`);
+          healthDiv.innerHTML = `
+            <div>측정일시: ${escapeHtml(latest.dateTime)} (판정: <strong>${escapeHtml(latest.summaryStatus)}</strong>)</div>
+            <div style="margin-top:4px;">${items.join("  |  ")}</div>
+            <div style="margin-top:4px; color:var(--text-sub);">${escapeHtml(latest.guideText)}</div>
+          `;
+        }
+
+        // 3. AI 주의사항 요약
+        const aiFindings = runAiPolypharmacyAnalysis();
+        const aiDiv = document.getElementById("repAiDetails");
+        if (aiFindings.length === 0) {
+          aiDiv.textContent = "분석할 약물 정보가 없습니다.";
+        } else {
+          aiDiv.innerHTML = aiFindings
+            .map((f) => `<div style="margin-bottom:4px;">• ${escapeHtml(f.title)}</div>`)
+            .join("");
+        }
+      }
+
+      function renderNotificationLogs() {
+        const listEl = document.getElementById("notificationLogList");
+        if (state.alerts.length === 0) {
+          listEl.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:16px;">기록된 알림 로그가 없습니다.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        state.alerts.forEach((log) => {
+          const badgeClass =
+            log.type === "누락재알림" ? "badge-danger" :
+            log.type === "복약완료" ? "badge-ok" : "badge-pink";
+
+          const div = document.createElement("div");
+          div.className = "log-item";
+          div.innerHTML = `
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="badge ${badgeClass}">${escapeHtml(log.type)}</span>
+                <strong style="font-size:var(--fs-sm); color:var(--primary-dark);">${escapeHtml(log.target)}</strong>
+              </div>
+              <div style="font-size:var(--fs-sm);">${escapeHtml(log.message)}</div>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted); white-space:nowrap;">${escapeHtml(log.time)}</span>
+          `;
+          listEl.appendChild(div);
+        });
+      }
+
+      // XSS 방지를 위한 HTML 이스케이프 헬퍼
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // 전체 화면 일괄 갱신
+      function renderAll() {
+        applyLargeTextPref();
+        renderTodaySchedule();
+        runAiPolypharmacyAnalysis();
+        renderRegisteredMedList();
+        renderHealthHistory();
+        renderReport();
+        renderNotificationLogs();
+      }
+
+      // ========================================================================
+      // 14. 이벤트 바인딩 및 초기화
+      // ========================================================================
+      function initEvents() {
+        // 상단 큰 글씨 토글
+        document.getElementById("btnLargeText").addEventListener("click", () => {
+          state.prefs.largeText = !state.prefs.largeText;
+          saveAllState();
+          applyLargeTextPref();
+          showToast(
+            state.prefs.largeText ? "🔍 큰 글씨 보기 모드가 켜졌습니다." : "기본 글씨 크기로 전환되었습니다.",
+            "info"
+          );
+        });
+
+        // 메인 탭 전환
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-tab");
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(`panel-${target}`).classList.add("active");
+            if (target === "report") renderReport();
+          });
+        });
+
+        // 날짜 선택기 (과거 이력 조회 및 오늘 이동)
+        const dateInput = document.getElementById("historyDateInput");
+        dateInput.max = getTodayStr();
+        dateInput.value = state.selectedDate;
+        dateInput.addEventListener("change", (e) => {
+          if (!e.target.value) return;
+          if (e.target.value > getTodayStr()) {
+            openModal({
+              title: "날짜 선택 안내",
+              body: "미래 날짜의 복약 기록은 미리 체크할 수 없습니다. 오늘 또는 과거 날짜를 선택해 주세요."
+            });
+            e.target.value = state.selectedDate;
+            return;
+          }
+          state.selectedDate = e.target.value;
+          renderTodaySchedule();
+        });
+
+        document.getElementById("btnGoToday").addEventListener("click", () => {
+          state.selectedDate = getTodayStr();
+          dateInput.value = state.selectedDate;
+          renderTodaySchedule();
+          showToast("오늘 날짜 복약 일정으로 이동했습니다.", "info");
+        });
+
+        // 누락 재알림 확인 버튼 및 배너 컨트롤
+        document.getElementById("btnTestReminder").addEventListener("click", () => {
+          triggerMissedReminder(false);
+        });
+
+        document.getElementById("btnCloseBanner").addEventListener("click", () => {
+          document.getElementById("missedAlertBanner").classList.remove("show");
+        });
+
+        const sendGuardianStatus = () => {
+          const stats = getDailyScheduleStats(getTodayStr());
+          const msg = `오늘 복약 순응도 ${stats.percent}% (${stats.takenCount}/${stats.totalCount}건 완료), 미복용 ${stats.missedList.length}건 상태가 보호자 및 공주시 보건담당자에게 기록되었습니다.`;
+          playGentleBeep();
+          addNotificationLog("안부·상태전송", msg);
+          showToast("💌 보호자·보건기관 알림 로그에 현재 상태가 기록되었습니다!", "success");
+        };
+
+        document.getElementById("btnSendCheckInLog").addEventListener("click", sendGuardianStatus);
+        document.getElementById("btnNotifyGuardianQuick").addEventListener("click", sendGuardianStatus);
+        document.getElementById("btnManualGuardianAlert").addEventListener("click", sendGuardianStatus);
+
+        // 복용 시간대 체크박스 스타일 동기화
+        document.querySelectorAll('input[name="medTimes"]').forEach((cb) => {
+          cb.addEventListener("change", () => {
+            cb.closest(".time-chip").classList.toggle("checked", cb.checked);
+          });
+        });
+
+        // 약물 등록/수정 폼 제출 및 입력 검증
+        document.getElementById("medForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const editId = document.getElementById("editMedId").value.trim();
+          const name = document.getElementById("medName").value.trim();
+          const category = document.getElementById("medCategory").value;
+          const dosage = document.getElementById("medDosage").value.trim() || "1정";
+          const condition = document.getElementById("medCondition").value;
+          const memo = document.getElementById("medMemo").value.trim();
+          const times = Array.from(document.querySelectorAll('input[name="medTimes"]:checked')).map((el) => el.value);
+
+          if (!name) {
+            openModal({
+              title: "입력 확인",
+              body: "약물명을 입력해 주세요.\n(예: 혈압약, 당뇨약, 암로디핀정 등)"
+            });
+            return;
+          }
+
+          if (times.length === 0) {
+            openModal({
+              title: "복용 시간대 선택 필요",
+              body: "아침, 점심, 저녁, 취침 전 중 복용 시간대를 1개 이상 선택해 주세요."
+            });
+            return;
+          }
+
+          // 동일 이름 + 동일 시간대 중복 등록 검증
+          const duplicateMed = state.meds.find((m) => {
+            if (editId && m.id === editId) return false;
+            const sameName = m.name.replace(/\s+/g, "").toLowerCase() === name.replace(/\s+/g, "").toLowerCase();
+            const overlapTime = m.times.some((t) => times.includes(t));
+            return sameName && overlapTime;
+          });
+
+          if (duplicateMed) {
+            openModal({
+              title: "중복 약물 등록 안내",
+              body: `'${duplicateMed.name}' 약물이 이미 같은 시간대(${duplicateMed.times.join(", ")})에 등록되어 있습니다.\n중복 복용 방지를 위해 기존 약물을 수정하거나 다른 시간대로 등록해 주세요.`
+            });
+            return;
+          }
+
+          if (editId) {
+            const idx = state.meds.findIndex((m) => m.id === editId);
+            if (idx !== -1) {
+              state.meds[idx] = { id: editId, name, category, dosage, times, condition, memo };
+              showToast(`'${name}' 약물 정보가 수정되었습니다.`, "success");
+            }
+          } else {
+            state.meds.push({
+              id: "med_" + Date.now(),
+              name,
+              category,
+              dosage,
+              times,
+              condition,
+              memo
+            });
+            showToast(`'${name}' 약물이 새 복약 일정에 등록되었습니다!`, "success");
+          }
+
+          saveAllState();
+          resetMedForm();
+          renderAll();
+        });
+
+        document.getElementById("btnCancelEditMed").addEventListener("click", () => {
+          resetMedForm();
+          showToast("약물 수정이 취소되었습니다.", "info");
+        });
+
+        // 약물 검색 및 시간대 필터
+        document.getElementById("medSearchInput").addEventListener("input", (e) => {
+          state.medSearchQuery = e.target.value;
+          renderRegisteredMedList();
+        });
+
+        document.querySelectorAll("#medTimeFilterPills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#medTimeFilterPills .pill-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.medTimeFilter = btn.getAttribute("data-filter");
+            renderRegisteredMedList();
+          });
+        });
+
+        // 건강 수치 입력 및 범위 예외 처리
+        document.getElementById("healthForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const rawSys = document.getElementById("bpSys").value.trim();
+          const rawDia = document.getElementById("bpDia").value.trim();
+          const rawSugar = document.getElementById("bloodSugar").value.trim();
+          const sugarTiming = document.getElementById("sugarTiming").value;
+          const rawTemp = document.getElementById("bodyTemp").value.trim();
+
+          if (!rawSys && !rawDia && !rawSugar && !rawTemp) {
+            openModal({
+              title: "건강 수치 입력 안내",
+              body: "혈압, 혈당, 체온 중 최소 1가지 이상의 수치를 입력해 주세요."
+            });
+            return;
+          }
+
+          // 혈압은 수축기·이완기 쌍으로 입력 권장
+          if ((rawSys && !rawDia) || (!rawSys && rawDia)) {
+            openModal({
+              title: "혈압 수치 확인",
+              body: "수축기(최고) 혈압과 이완기(최저) 혈압을 모두 입력해 주세요."
+            });
+            return;
+          }
+
+          const bpSys = rawSys ? Number(rawSys) : null;
+          const bpDia = rawDia ? Number(rawDia) : null;
+          const bloodSugar = rawSugar ? Number(rawSugar) : null;
+          const bodyTemp = rawTemp ? Number(rawTemp) : null;
+
+          // 비정상 오타 범위 검증
+          if (bpSys !== null && (bpSys < 40 || bpSys > 280 || bpDia < 25 || bpDia > 180 || bpSys <= bpDia)) {
+            openModal({
+              title: "혈압 수치 입력 범위 오류",
+              body: "혈압 수치가 정상적인 측정 범위를 벗어났습니다.\n(수축기 40~280, 이완기 25~180 사이이며 수축기가 이완기보다 커야 합니다.)\n숫자를 다시 확인해 주세요."
+            });
+            return;
+          }
+
+          if (bloodSugar !== null && (bloodSugar < 20 || bloodSugar > 700)) {
+            openModal({
+              title: "혈당 수치 입력 범위 오류",
+              body: "혈당 수치가 측정 가능한 범위(20 ~ 700 mg/dL)를 벗어났습니다.\n오타가 없는지 다시 확인해 주세요."
+            });
+            return;
+          }
+
+          if (bodyTemp !== null && (bodyTemp < 33.0 || bodyTemp > 42.5)) {
+            openModal({
+              title: "체온 수치 입력 범위 오류",
+              body: "체온 수치가 측정 가능한 범위(33.0℃ ~ 42.5℃)를 벗어났습니다.\n소수점을 확인해 주세요. (예: 36.5)"
+            });
+            return;
+          }
+
+          const evalRes = evaluateHealthMetrics({ bpSys, bpDia, bloodSugar, sugarTiming, bodyTemp });
+          const guideText = evalRes.guides.join(" ");
+
+          const newRec = {
+            id: "hlth_" + Date.now(),
+            dateTime: getNowDateTimeStr(),
+            bpSys,
+            bpDia,
+            bloodSugar,
+            sugarTiming,
+            bodyTemp,
+            summaryStatus: evalRes.statusLabel,
+            guideText
+          };
+
+          state.health.unshift(newRec);
+          saveAllState();
+
+          // 실시간 보건 가이드 카드 출력
+          const guideBox = document.getElementById("latestHealthGuide");
+          const badgeCls =
+            evalRes.worstLevel === "danger" ? "badge-danger" :
+            evalRes.worstLevel === "warn" ? "badge-warn" : "badge-ok";
+
+          guideBox.style.display = "block";
+          guideBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="color:var(--primary-dark); font-size:var(--fs-lg);">🩺 보건간호 맞춤 건강 가이드</strong>
+              <span class="badge ${badgeCls}">${escapeHtml(evalRes.statusLabel)}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:var(--fs-base);">
+              ${evalRes.guides.map((g) => `<div>${escapeHtml(g)}</div>`).join("")}
+            </div>
+          `;
+
+          if (evalRes.worstLevel === "danger") {
+            playGentleBeep();
+            addNotificationLog("건강주의알림", `건강 수치 위험 감지(${evalRes.statusLabel}): ${guideText}`);
+          }
+
+          document.getElementById("healthForm").reset();
+          renderHealthHistory();
+          renderReport();
+          showToast("건강 수치가 저장되고 맞춤 가이드가 업데이트되었습니다!", "success");
+        });
+
+        // 요약 리포트 텍스트 복사 (execCommand 폴백 포함)
+        document.getElementById("btnCopyReport").addEventListener("click", () => {
+          const text = buildPlainSummaryText();
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } catch (e) {
+            copied = false;
+          }
+          document.body.removeChild(textarea);
+
+          if (copied) {
+            showToast("📋 진료·상담용 요약 텍스트가 복사되었습니다! 문자나 카카오톡에 붙여넣기 하세요.", "success");
+          } else {
+            openModal({
+              title: "요약 텍스트 확인",
+              body: text
+            });
+          }
+        });
+
+        // 인쇄하기
+        document.getElementById("btnPrintReport").addEventListener("click", () => {
+          window.print();
+        });
+
+        // 샘플 데이터 복원 (확인 절차 포함)
+        document.getElementById("btnRestoreSample").addEventListener("click", () => {
+          openModal({
+            title: "기본 샘플 데이터 복원 확인",
+            body: "현재 저장된 데이터 대신 공주시민 기본 샘플 약물(혈압약·당뇨약·고지혈증약·관절약)과 건강 기록으로 복원하시겠습니까?",
+            confirmText: "샘플로 복원하기",
+            cancelText: "취소",
+            onConfirm: () => {
+              const sample = getSampleData();
+              state.meds = sample.meds;
+              state.checkLogs = sample.checkLogs;
+              state.health = sample.health;
+              state.alerts = sample.alerts;
+              state.selectedDate = getTodayStr();
+              document.getElementById("historyDateInput").value = state.selectedDate;
+              saveAllState();
+              renderAll();
+              showToast("🔄 공주시민 기본 샘플 데이터가 복원되었습니다.", "success");
+            }
+          });
+        });
+
+        // 전체 초기화 (확인 절차 포함)
+        document.getElementById("btnResetAllData").addEventListener("click", () => {
+          openModal({
+            title: "⚠️ 전체 데이터 초기화 경고",
+            body: "등록된 모든 약물, 복약 체크 이력, 건강 수치 기록, 알림 로그가 영구적으로 삭제됩니다.\n정말 초기화하시겠습니까?",
+            confirmText: "전체 삭제 및 초기화",
+            cancelText: "취소",
+            danger: true,
+            onConfirm: () => {
+              state.meds = [];
+              state.checkLogs = {};
+              state.health = [];
+              state.alerts = [];
+              saveAllState();
+              document.getElementById("missedAlertBanner").classList.remove("show");
+              document.getElementById("latestHealthGuide").style.display = "none";
+              renderAll();
+              showToast("🗑️ 모든 데이터가 깨끗하게 초기화되었습니다.", "warn");
+            }
+          });
+        });
+      }
+
+      // 앱 시작
+      window.addEventListener("DOMContentLoaded", () => {
+        loadState();
+        initEvents();
+        renderAll();
+        // 초기 접속 시 오늘 미복용 약물이 있다면 상단 안내 배너 자동 표시
+        triggerMissedReminder(true);
+      });
+    })();
+  </script>
+</body>
+</html>
