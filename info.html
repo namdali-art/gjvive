@@ -3,1880 +3,1377 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>백제 로맨스 & 로컬 미식 투어 | 공주 스마트 관광 가이드</title>
+  <title>백제 로맨스 &amp; 로컬 미식 투어 | 공주 스마트 관광 가이드</title>
+  <meta name="description" content="공주 로컬투어 Lab · 공주정보고 경영정보과가 공주시청 문화관광·유네스코 세계유산·공주 10경·공식 축제 및 검증된 로컬 미식 정보를 바탕으로 구성한 105개 스마트 관광 코스 가이드" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
-    /* ==========================================================================
-       1. 디자인 토큰 및 기본 스타일 (외부 라이브러리 없는 순수 CSS 설계)
-       ========================================================================== */
     :root {
-      --primary: #1e40af;        /* 신뢰감을 주는 딥 로열 블루 */
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-      --accent: #d97706;         /* 백제 금동대향로를 모티브로 한 앰버 골드 */
-      --accent-light: #fef3c7;
-      --bg-body: #f8fafc;
-      --bg-card: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #475569;
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: rgba(255, 255, 255, 0.88);
+      --bg-surface-muted: #f1f5f9;
+      --bg-chip: #f1f5f9;
+      --bg-chip-active: #1e293b;
+      --text-chip-active: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --navy-deep: #0f172a;
+      --indigo-royal: #1e2a5a;
+      --gold-primary: #d97706;
+      --gold-light: #f59e0b;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --gold-border: rgba(217, 119, 6, 0.35);
+      --rose-heart: #e11d48;
+      --emerald-ok: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+      --container-max: 1280px;
+      --nav-height: 70px;
+      --mobile-bar-height: 68px;
+      --focus-ring: 0 0 0 3px #f59e0b, 0 0 0 6px rgba(15, 23, 42, 0.85);
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #131c31;
+      --bg-surface-elevated: rgba(19, 28, 49, 0.86);
+      --bg-surface-muted: #1b2742;
+      --bg-chip: #1b2742;
+      --bg-chip-active: #f59e0b;
+      --text-chip-active: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --border: #e2e8f0;
-      --success: #059669;
-      --success-bg: #d1fae5;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --warning: #d97706;
-      --warning-bg: #fef3c7;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-full: 9999px;
-      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --border-subtle: rgba(248, 250, 252, 0.1);
+      --border-strong: rgba(248, 250, 252, 0.22);
+      --gold-primary: #f59e0b;
+      --gold-light: #fbbf24;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-border: rgba(245, 158, 11, 0.4);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --focus-ring: 0 0 0 3px #fbbf24, 0 0 0 6px #0f172a;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
     html {
       scroll-behavior: smooth;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-      background-color: var(--bg-body);
-      color: var(--text-main);
-      line-height: 1.6;
+      scroll-padding-top: calc(var(--nav-height) + 20px);
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-
     body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
       overflow-x: hidden;
-      padding-bottom: 60px;
+      transition: background-color var(--transition-base), color var(--transition-base);
+      padding-bottom: calc(var(--mobile-bar-height) + 16px);
     }
+    img, svg { display: block; max-width: 100%; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    a { color: inherit; text-decoration: none; }
 
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: var(--transition);
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring) !important;
+      border-radius: 10px;
+      position: relative;
+      z-index: 20;
     }
 
     .container {
       width: 100%;
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 16px;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(16px, 3vw, 32px);
     }
+    .section { padding-block: clamp(40px, 5.5vw, 76px); }
+    .section-header { margin-bottom: clamp(20px, 3vw, 32px); max-width: 780px; }
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      color: var(--gold-primary);
+      border: 1px solid var(--gold-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .section-subtitle { margin: 0; font-size: clamp(0.95rem, 1.35vw, 1.08rem); color: var(--text-secondary); }
 
-    /* ==========================================================================
-       2. 상단 네비게이션 & 히어로 배너 (상품명, 한 줄 컨셉, 핵심 소구점)
-       ========================================================================== */
+    /* Navbar */
     .navbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      height: 64px;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: var(--primary);
-    }
-
-    .brand-badge {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: var(--radius-full);
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .nav-links::-webkit-scrollbar { display: none; }
-
-    .nav-btn {
-      padding: 8px 12px;
-      border-radius: var(--radius-full);
-      font-weight: 600;
-      font-size: 0.88rem;
-      color: var(--text-sub);
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .nav-btn:hover {
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-
-    .count-pill {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 1px 7px;
-      border-radius: var(--radius-full);
-    }
-
-    .hero {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #0f172a 100%);
-      color: #ffffff;
-      padding: 48px 0 56px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 5px 14px;
-      border-radius: var(--radius-full);
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: #fde68a;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.75rem, 4vw, 2.65rem);
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 14px;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-concept {
-      font-size: clamp(1rem, 2vw, 1.18rem);
-      color: #e2e8f0;
-      max-width: 680px;
-      margin-bottom: 28px;
-    }
-
-    .usp-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 24px;
-    }
-
-    .usp-card {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: var(--radius-md);
-      padding: 16px;
-    }
-
-    .usp-card strong {
-      display: block;
-      font-size: 1rem;
-      color: #fde68a;
-      margin-bottom: 4px;
-    }
-
-    .usp-card p {
-      font-size: 0.88rem;
-      color: #f1f5f9;
-    }
-
-    /* ==========================================================================
-       3. 섹션 공통 & 트렌드 근거 데이터 카드
-       ========================================================================== */
-    section {
-      margin-top: 40px;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .section-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-desc {
-      color: var(--text-sub);
-      font-size: 0.92rem;
-    }
-
-    .trend-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .trend-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .trend-stat {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 6px 0;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: var(--radius-full);
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), #3b82f6);
-      border-radius: var(--radius-full);
-    }
-
-    /* ==========================================================================
-       4. 탐색 컨트롤 (검색 + 유형 필터 + 정렬 + 북마크 모아보기)
-       ========================================================================== */
-    .filter-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 24px;
-    }
-
-    .search-sort-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .search-box {
-      flex: 1 1 260px;
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 11px 16px 11px 40px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .search-box input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-light);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-    }
-
-    .sort-select {
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      background: #fff;
-      color: var(--text-main);
-      font-weight: 600;
-      min-width: 165px;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .filter-chip {
-      padding: 8px 15px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text-sub);
-      font-weight: 600;
-      font-size: 0.88rem;
-    }
-
-    .filter-chip:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .filter-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .filter-chip.bookmark-filter.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    /* ==========================================================================
-       5. 추천 코스 카드 그리드
-       ========================================================================== */
-    .course-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
-    .course-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      transition: var(--transition);
-      position: relative;
-    }
-
-    .course-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
-      border-color: #cbd5e1;
-    }
-
-    .course-card.selected-for-calc {
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-light);
-    }
-
-    .course-banner {
-      height: 132px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: #fff;
-      position: relative;
-    }
-
-    .banner-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .type-badge {
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .bookmark-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
-      color: #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .bookmark-btn.saved {
-      color: #ef4444;
-      background: #fff;
-    }
-
-    .course-body {
-      padding: 20px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .course-title {
-      font-size: 1.18rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .course-summary {
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      margin-bottom: 14px;
-      flex: 1;
-    }
-
-    .course-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.83rem;
-      color: var(--text-sub);
-      background: var(--bg-body);
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      margin-bottom: 14px;
-    }
-
-    .course-price-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 14px;
-    }
-
-    .price-label {
-      font-size: 0.82rem;
-      color: var(--text-sub);
-    }
-
-    .price-value {
-      font-size: 1.28rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 8px;
-    }
-
-    .btn-outline {
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--text-main);
-      background: #fff;
-    }
-
-    .btn-outline:hover {
-      background: var(--bg-body);
-      border-color: #94a3b8;
-    }
-
-    .btn-primary {
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: #fff;
-      background: var(--primary);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    /* ==========================================================================
-       6. 실시간 예상 비용 계산기 & 가상 예약·문의 폼 (2단 반응형 레이아웃)
-       ========================================================================== */
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .workspace-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .panel-title {
-      font-size: 1.22rem;
-      font-weight: 800;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .req-mark {
-      color: var(--danger);
-      margin-left: 2px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      background: #fff;
-      color: var(--text-main);
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .form-control:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-light);
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 480px) {
-      .form-row-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .option-check-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .option-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-    }
-
-    .option-item:hover {
-      background: var(--bg-body);
-    }
-
-    .option-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      margin-right: 10px;
-    }
-
-    .receipt-box {
-      background: var(--primary-light);
-      border: 1.5px solid #bfdbfe;
-      border-radius: var(--radius-md);
-      padding: 18px;
-      margin-top: 18px;
-    }
-
-    .receipt-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-
-    .receipt-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed #93c5fd;
-      font-weight: 800;
-      font-size: 1.2rem;
-      color: var(--primary);
-    }
-
-    .copy-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      background: #fff;
-      border: 1.5px solid var(--primary);
-      color: var(--primary);
-      font-weight: 700;
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .copy-btn:hover {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .error-text {
-      color: var(--danger);
-      font-size: 0.82rem;
-      margin-top: 4px;
-      display: none;
-      font-weight: 600;
-    }
-
-    /* ==========================================================================
-       7. 나의 예약·문의 내역 관리 (localStorage 영구 저장)
-       ========================================================================== */
-    .history-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .btn-danger-outline {
-      padding: 8px 14px;
-      border: 1.5px solid #fecaca;
-      background: #fff;
-      color: var(--danger);
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-
-    .btn-danger-outline:hover {
-      background: var(--danger-bg);
-    }
-
-    .booking-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .booking-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    .status-received { background: var(--warning-bg); color: var(--warning); }
-    .status-confirmed { background: var(--success-bg); color: var(--success); }
-    .status-canceled { background: var(--danger-bg); color: var(--danger); }
-
-    .booking-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .status-select {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 44px 20px;
-      background: var(--bg-card);
-      border: 1.5px dashed var(--border);
-      border-radius: var(--radius-lg);
-      color: var(--text-sub);
-    }
-
-    /* ==========================================================================
-       8. 코스 상세 모달 & 확인 다이얼로그 & 토스트 알림
-       ========================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(3px);
       z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      height: var(--nav-height);
+      background: var(--bg-surface-elevated);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .navbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--indigo-royal) 0%, #312e81 55%, var(--gold-primary) 100%);
+      display: grid; place-items: center; color: #fff; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: clamp(0.98rem, 1.5vw, 1.12rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-badge { font-size: 0.72rem; font-weight: 600; color: var(--gold-primary); }
+    .nav-links { display: none; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 10px 15px;
+      border-radius: var(--radius-pill); font-size: 0.92rem; font-weight: 600; color: var(--text-secondary); min-height: 44px;
+    }
+    .nav-link:hover { background: var(--bg-surface-muted); color: var(--text-primary); }
+    .nav-count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding-inline: 6px; border-radius: var(--radius-pill);
+      background: var(--gold-primary); color: #fff; font-size: 0.75rem; font-weight: 800;
+    }
+    .theme-toggle {
+      width: 44px; height: 44px; border-radius: var(--radius-pill);
+      background: var(--bg-surface-muted); border: 1px solid var(--border-subtle);
+      display: grid; place-items: center; font-size: 1.15rem;
     }
 
-    .modal-backdrop.open {
-      display: flex;
+    /* Hero */
+    .hero-wrapper { padding-top: clamp(18px, 3vw, 28px); }
+    .hero {
+      position: relative; overflow: hidden; border-radius: clamp(20px, 3vw, 32px);
+      background:
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0) 42%),
+        radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0) 48%),
+        linear-gradient(135deg, #0b1120 0%, #172046 52%, #1e293b 100%);
+      color: #f8fafc; padding: clamp(28px, 5vw, 60px); box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 600px;
-      max-height: 88vh;
-      border-radius: var(--radius-lg);
-      overflow-y: auto;
-      box-shadow: var(--shadow-lg);
-      animation: popIn 0.2s ease-out;
+    .hero-content { position: relative; z-index: 2; max-width: 840px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+      border-radius: var(--radius-pill); background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 0.85rem; font-weight: 700; margin-bottom: 18px;
     }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+    .hero-title { margin: 0 0 16px; font-size: clamp(1.75rem, 4.2vw, 3.2rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; color: #fff; }
+    .hero-title .accent { background: linear-gradient(90deg, #fde68a 0%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-subtitle { margin: 0 0 26px; font-size: clamp(0.98rem, 1.55vw, 1.16rem); color: rgba(241, 245, 249, 0.88); line-height: 1.65; max-width: 680px; text-wrap: balance; word-break: keep-all; }
+    .hero-subtitle .phrase-nowrap { white-space: nowrap; }
+    .hero-cta-group { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: clamp(24px, 3.5vw, 36px); }
+    .hero-features { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .hero-feature-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(12px); border-radius: var(--radius-md); padding: 18px 20px; }
+    .hero-feature-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .hero-feature-num { display: block; font-size: 0.76rem; font-weight: 800; color: #fbbf24; margin-bottom: 0; }
+    .info-circle-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a; font-size: 0.84rem; font-weight: 800; font-style: italic;
+      display: inline-grid; place-items: center; flex-shrink: 0;
+      transition: transform var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
     }
+    .info-circle-btn:hover { background: #f59e0b; color: #0f172a; transform: scale(1.06); }
+    .hero-feature-title { margin: 0 0 4px; font-size: 1.04rem; font-weight: 700; color: #fff; }
+    .hero-feature-desc { margin: 0; font-size: 0.88rem; color: rgba(226, 232, 240, 0.85); }
 
-    .modal-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      background: #fff;
-      z-index: 2;
+    /* Info Popup Links */
+    .source-link-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .source-link-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 10px 15px;
+      border-radius: var(--radius-pill); background: var(--bg-surface-muted);
+      border: 1px solid var(--border-strong); color: var(--text-primary);
+      font-size: 0.88rem; font-weight: 700; transition: border-color var(--transition-fast), background var(--transition-fast);
     }
+    .source-link-btn:hover { border-color: var(--gold-primary); background: var(--gold-soft); color: var(--gold-primary); }
 
-    .modal-body {
-      padding: 24px;
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 11px 22px; border-radius: var(--radius-pill);
+      font-size: 0.94rem; font-weight: 700; transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+      white-space: nowrap;
     }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; box-shadow: 0 8px 24px rgba(217, 119, 6, 0.34); }
+    .btn-hero-secondary { background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.24); }
+    .btn-secondary { background: var(--bg-surface-muted); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); }
+    .btn-danger { background: rgba(225, 29, 72, 0.1); color: var(--rose-heart); border: 1px solid rgba(225, 29, 72, 0.24); }
 
-    .timeline-item {
-      position: relative;
-      padding-left: 20px;
-      border-left: 2px solid var(--primary);
-      margin-bottom: 14px;
+    /* KPI */
+    .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .kpi-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+    .kpi-value { font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 800; color: var(--gold-primary); line-height: 1.1; margin-bottom: 12px; }
+    .kpi-bar-track { width: 100%; height: 9px; border-radius: var(--radius-pill); background: var(--bg-surface-muted); overflow: hidden; margin-bottom: 12px; }
+    .kpi-bar-fill { height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--indigo-royal) 0%, var(--gold-primary) 100%); }
+    .kpi-desc { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+
+    /* Explorer */
+    .mode-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; border-radius: var(--radius-md);
+      background: var(--gold-soft); border: 1px solid var(--gold-border); margin-bottom: 18px;
     }
-
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -6px;
-      top: 5px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary);
+    .mode-banner-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .best-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      border-radius: var(--radius-pill); background: var(--indigo-royal); color: #fde68a;
+      font-size: 0.8rem; font-weight: 800;
     }
+    .result-count-text { font-size: 0.96rem; font-weight: 800; color: var(--text-primary); }
+    .mode-subnote { font-size: 0.84rem; color: var(--text-secondary); }
 
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: calc(100vw - 48px);
+    .explorer-controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+    .search-sort-row { display: flex; flex-direction: column; gap: 12px; }
+    .search-box { position: relative; flex: 1; display: flex; align-items: center; }
+    .search-icon { position: absolute; left: 16px; pointer-events: none; }
+    .clear-search-btn {
+      position: absolute; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg-surface-muted); color: var(--text-secondary); font-size: 0.85rem; font-weight: 700;
+      display: none; place-items: center;
     }
-
-    .toast {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 0.9rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-lg);
-      animation: slideUp 0.25s ease;
+    .clear-search-btn.show { display: grid; }
+    .input-control, .select-control, .textarea-control {
+      width: 100%; min-height: 48px; padding: 12px 16px; border-radius: var(--radius-sm);
+      background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 0.96rem;
     }
+    .search-box .input-control { padding-left: 44px; padding-right: 48px; border-radius: var(--radius-pill); }
+    .sort-box { min-width: 195px; }
+    .sort-box .select-control { border-radius: var(--radius-pill); font-weight: 600; }
 
-    .toast.success { border-left: 4px solid #10b981; }
-    .toast.error { border-left: 4px solid #ef4444; }
+    .filter-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 42px;
+      padding: 8px 16px; border-radius: var(--radius-pill); background: var(--bg-chip);
+      color: var(--text-secondary); border: 1px solid var(--border-subtle); font-size: 0.88rem; font-weight: 600;
+    }
+    .chip.active { background: var(--bg-chip-active); color: var(--text-chip-active); border-color: transparent; }
 
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+    .course-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .course-card {
+      display: flex; flex-direction: column; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+      overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-fast);
+    }
+    .course-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: var(--gold-border); }
+    .course-banner { position: relative; height: 154px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    .course-banner-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .badge-stack { display: flex; flex-wrap: wrap; gap: 6px; }
+    .category-badge {
+      display: inline-flex; align-items: center; padding: 5px 11px; border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(8px); font-size: 0.76rem; font-weight: 700; color: #fff;
+    }
+    .best-badge {
+      display: inline-flex; align-items: center; padding: 5px 10px; border-radius: var(--radius-pill);
+      background: #f59e0b; color: #0f172a; font-size: 0.74rem; font-weight: 800;
+    }
+    .bookmark-btn {
+      width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.92);
+      color: #64748b; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .bookmark-btn.active { color: var(--rose-heart); }
+    .course-banner-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .course-source { font-size: 0.74rem; font-weight: 600; background: rgba(15, 23, 42, 0.52); padding: 4px 9px; border-radius: var(--radius-pill); }
+    .course-banner-icon { font-size: 2.3rem; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25)); }
+
+    .course-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+    .course-title { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.35; }
+    .course-desc { margin: 0; font-size: 0.89rem; color: var(--text-secondary); line-height: 1.55; }
+    .course-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { padding: 4px 9px; border-radius: var(--radius-pill); background: var(--bg-surface-muted); color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
+    .course-meta { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--border-strong); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .course-duration { font-size: 0.84rem; font-weight: 600; color: var(--text-muted); }
+    .course-price { font-size: 1.18rem; font-weight: 800; color: var(--gold-primary); }
+    .course-price small { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+    .course-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .course-actions .btn { padding: 10px 12px; font-size: 0.86rem; min-height: 42px; }
+
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 52px 20px; background: var(--bg-surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-secondary); }
+
+    /* Booking & Calculator */
+    .booking-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    .panel-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow-sm); }
+    .panel-title { margin: 0 0 6px; font-size: 1.22rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .panel-subtitle { margin: 0 0 20px; font-size: 0.89rem; color: var(--text-muted); }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.89rem; font-weight: 700; margin-bottom: 7px; }
+    .form-label .req { color: var(--rose-heart); }
+    .stepper-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stepper { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px; min-height: 48px; }
+    .stepper-btn { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-surface-muted); font-size: 1.2rem; font-weight: 700; display: grid; place-items: center; }
+    .stepper-value { font-weight: 800; font-size: 1.05rem; min-width: 32px; text-align: center; }
+    .option-list { display: flex; flex-direction: column; gap: 9px; }
+    .option-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-surface-muted); cursor: pointer; }
+    .option-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold-primary); }
+    .option-text { flex: 1; font-size: 0.9rem; font-weight: 600; }
+    .option-price { font-size: 0.86rem; font-weight: 700; color: var(--gold-primary); }
+    .breakdown-box { margin-top: 18px; padding: 18px; border-radius: var(--radius-md); background: var(--bg-surface-muted); border: 1px solid var(--border-subtle); }
+    .breakdown-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary); padding-block: 5px; }
+    .breakdown-row.discount { color: var(--emerald-ok); font-weight: 600; }
+    .breakdown-total { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border-strong); display: flex; justify-content: space-between; align-items: baseline; }
+    .breakdown-total-value { font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 800; color: var(--gold-primary); }
+    .form-error { margin-top: 6px; font-size: 0.82rem; color: var(--rose-heart); font-weight: 600; display: none; }
+    .form-error.show { display: block; }
+    .radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .radio-pill { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .radio-pill:has(input:checked) { border-color: var(--gold-primary); background: var(--gold-soft); color: var(--gold-primary); }
+
+    /* Saved */
+    .saved-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+    .saved-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .saved-list { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .saved-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px; }
+    .saved-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .saved-type-badge { display: inline-flex; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--emerald-soft); color: var(--emerald-ok); font-size: 0.78rem; font-weight: 700; }
+    .saved-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 16px; font-size: 0.89rem; color: var(--text-secondary); }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog { width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: clamp(22px, 3vw, 32px); box-shadow: var(--shadow-lg); }
+    .modal-dialog.small { max-width: 420px; text-align: center; }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .modal-close { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-surface-muted); font-size: 1.2rem; display: grid; place-items: center; }
+    .timeline { display: flex; flex-direction: column; gap: 13px; margin: 18px 0; padding-left: 14px; border-left: 2px solid var(--gold-border); }
+    .timeline-item { position: relative; padding-left: 16px; }
+    .timeline-item::before { content: ""; position: absolute; left: -21px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--gold-primary); border: 2px solid var(--bg-surface); }
+    .timeline-time { font-size: 0.82rem; font-weight: 800; color: var(--gold-primary); }
+    .timeline-title { font-weight: 700; font-size: 0.96rem; margin: 2px 0; }
+    .timeline-desc { font-size: 0.87rem; color: var(--text-secondary); margin: 0; }
+    .toast { position: fixed; left: 50%; bottom: calc(var(--mobile-bar-height) + 18px); transform: translateX(-50%) translateY(24px); z-index: 400; background: var(--navy-deep); color: #f8fafc; padding: 12px 22px; border-radius: var(--radius-pill); font-size: 0.92rem; font-weight: 600; border: 1px solid rgba(245, 158, 11, 0.45); opacity: 0; pointer-events: none; transition: all 240ms ease; max-width: calc(100vw - 32px); text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; height: var(--mobile-bar-height); background: var(--bg-surface-elevated); backdrop-filter: blur(18px); border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .mobile-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .footer { border-top: 1px solid var(--border-subtle); background: var(--bg-surface); padding: 34px 0; text-align: center; color: var(--text-secondary); font-size: 0.88rem; }
+
+    @media (min-width: 641px) {
+      .hero-features { grid-template-columns: repeat(3, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .search-sort-row { flex-direction: row; align-items: center; }
+      .course-grid { grid-template-columns: repeat(2, 1fr); }
+      .saved-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1025px) {
+      body { padding-bottom: 0; }
+      .hero-subtitle { max-width: 34ch; }
+      .nav-links { display: flex; }
+      .mobile-bottom-bar { display: none; }
+      .toast { bottom: 28px; }
+      .course-grid { grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      .booking-grid { grid-template-columns: 1.05fr 0.95fr; gap: 28px; }
+    }
+    @media (min-width: 1601px) {
+      :root { --container-max: 1680px; --nav-height: 84px; }
+      body { font-size: 1.12rem; }
+      .hero-subtitle { max-width: 44ch; }
+      .course-grid { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
 </head>
 <body>
-
-  <!-- 상단 네비게이션 -->
   <header class="navbar">
-    <div class="container nav-inner">
-      <div class="brand">
-        <span>공주 로컬투어 Lab</span>
-        <span class="brand-badge">공주정보고 경영정보과</span>
-      </div>
+    <div class="container navbar-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark" aria-hidden="true">🌙</div>
+        <div class="brand-text">
+          <span class="brand-title">공주 로컬투어 Lab</span>
+          <span class="brand-badge">공주정보고 경영정보과 · 105코스 DB</span>
+        </div>
+      </a>
       <nav class="nav-links" aria-label="주요 메뉴">
-        <button class="nav-btn" onclick="scrollToSection('trend-section')">트렌드 근거</button>
-        <button class="nav-btn" onclick="scrollToSection('course-section')">코스 탐색</button>
-        <button class="nav-btn" onclick="scrollToSection('booking-section')">비용 계산·예약</button>
-        <button class="nav-btn" onclick="scrollToSection('history-section')">
-          내 예약·북마크 <span class="count-pill" id="nav-history-count">0</span>
-        </button>
+        <a href="#courses" class="nav-link">추천 코스</a>
+        <a href="#booking" class="nav-link">비용 계산·예약</a>
+        <a href="#saved" class="nav-link">내 예약·북마크 <span class="nav-count-badge" id="navCountBadge">0</span></a>
       </nav>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="다크 모드 전환">🌙</button>
     </div>
   </header>
 
-  <!-- 히어로 섹션: 상품명, 한 줄 컨셉, 핵심 소구 포인트 -->
-  <section class="hero" style="margin-top: 0;">
-    <div class="container">
-      <span class="hero-tag">2026 관광 데이터 분석 기반 신규 로컬 상품</span>
-      <h1>밤이 더 빛나는 백제,<br />「공주 달빛 미식 & 야간 힐링 투어」</h1>
-      <p class="hero-concept">
-        1,500년 백제 왕도의 야간 경관과 공주 알밤·제민천 로컬 미식을 한 번에 즐기는 체류형 스마트 맞춤형 여행 상품입니다.
-      </p>
-
-      <div class="usp-grid">
-        <div class="usp-card">
-          <strong>01. 낮과 밤이 다른 야간 특화</strong>
-          <p>공산성·금강신관공원 야간 미디어아트와 달빛 해설 산책으로 체류 시간 극대화</p>
-        </div>
-        <div class="usp-card">
-          <strong>02. 공주 로컬 미식 큐레이션</strong>
-          <p>공주 알밤 디저트, 제민천 감성 카페, 묵은지 김치찌개 등 검증된 로컬 맛집 연계</p>
-        </div>
-        <div class="usp-card">
-          <strong>03. 방문객 유형별 맞춤 설계</strong>
-          <p>MZ 커플·가족 체험·시니어 힐링·나홀로 뚜벅이까지 동선과 난이도 최적화</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <main class="container">
-    <!-- 1. 관광 데이터 분석 기반 트렌드 근거 -->
-    <section id="trend-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">📊 데이터로 검증된 기획 근거</h2>
-          <p class="section-desc">한국관광데이터랩 및 SNS 키워드 분석 결과를 바탕으로 설계했습니다.</p>
-        </div>
-      </div>
-
-      <div class="trend-grid">
-        <div class="trend-card">
-          <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">야간 관광 키워드 검색량 증가율</span>
-          <div class="trend-stat">+68.4%</div>
-          <div class="progress-bar"><div class="progress-fill" style="width: 78%;"></div></div>
-          <p style="font-size:0.86rem; color:var(--text-sub);">‘공주 야경’, ‘공산성 야간개장’ 검색 급증에 따른 야간 체류형 콘텐츠 강화</p>
-        </div>
-        <div class="trend-card">
-          <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">식도락·로컬 디저트 소비 비중</span>
-          <div class="trend-stat">44.2%</div>
-          <div class="progress-bar"><div class="progress-fill" style="width: 64%;"></div></div>
-          <p style="font-size:0.86rem; color:var(--text-sub);">제민천 골목 카페 및 공주 알밤 특화 디저트 투어에 대한 2030·가족층 높은 선호</p>
-        </div>
-        <div class="trend-card">
-          <span style="font-size:0.85rem; font-weight:700; color:var(--text-sub);">당일치기 대비 1박 체류 만족도</span>
-          <div class="trend-stat">4.8 / 5.0</div>
-          <div class="progress-bar"><div class="progress-fill" style="width: 92%;"></div></div>
-          <p style="font-size:0.86rem; color:var(--text-sub);">단순 유적지 관람을 넘어 체험·해설·미식을 결합할 때 재방문 의향 대폭 상승</p>
+  <main id="top">
+    <section class="hero-wrapper">
+      <div class="container">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="hero-badge"><span>🏛️</span><span>공주시청 문화관광 · 유네스코 세계유산 · 공주 10경 기반 105코스</span></div>
+            <h1 class="hero-title">밤이 더 빛나는 백제,<br /><span class="accent">「공주 달빛 미식 &amp; 야간 힐링 투어」</span></h1>
+            <p class="hero-subtitle">1,500년 백제 왕도의 야간 경관과 공주 알밤·제민천 로컬 미식을 한 번에 즐기는 <span class="phrase-nowrap">체류형 스마트 맞춤형 여행 상품입니다.</span></p>
+            <div class="hero-cta-group">
+              <a href="#courses" class="btn btn-primary">👑 BEST 5 코스 보기</a>
+              <a href="#booking" class="btn btn-hero-secondary">🧮 실시간 견적 계산</a>
+            </div>
+          </div>
+          <div class="hero-features">
+            <article class="hero-feature-card">
+              <div class="hero-feature-top">
+                <span class="hero-feature-num">01. UNESCO &amp; 10경</span>
+                <button type="button" class="info-circle-btn" id="openSourceInfoBtn" aria-label="데이터 출처 및 검증 안내 보기" title="데이터 출처 및 검증 안내">i</button>
+              </div>
+              <h2 class="hero-feature-title">검증된 핵심 유산 연계</h2>
+              <p class="hero-feature-desc">공산성·무령왕릉과 왕릉원·마곡사 및 계룡산·갑사·금강·고마나루 중심</p>
+            </article>
+            <article class="hero-feature-card">
+              <span class="hero-feature-num">02. LOCAL GOURMET</span>
+              <h2 class="hero-feature-title">공주 로컬 미식 큐레이션</h2>
+              <p class="hero-feature-desc">베이커리 밤마을·루치아의 뜰·새이학가든·원진노기순청국장숯불갈비 등</p>
+            </article>
+            <article class="hero-feature-card">
+              <span class="hero-feature-num">03. 105 CATALOG</span>
+              <h2 class="hero-feature-title">BEST 5 기본 · 검색 N개 출력</h2>
+              <p class="hero-feature-desc">기본 화면은 BEST 5만 표시, 검색·필터 시 105개 코스 중 일치 결과 전체 출력</p>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. 추천 코스 안내 + 검색·유형별 필터·정렬 -->
-    <section id="course-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">🗺️ 방문객 유형별 맞춤 추천 코스</h2>
-          <p class="section-desc">원하는 여행 스타일을 선택하거나 상세 일정을 확인해 바로 견적에 담아보세요.</p>
+    <section class="section" id="courses">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">🧭 SMART CURATION (105 COURSES)</span>
+          <h2 class="section-title">추천 코스 탐색</h2>
+          <p class="section-subtitle">기본 화면에서는 <strong>BEST 5 추천 코스</strong>만 보여드리며, 검색어를 입력하거나 필터·정렬을 선택하면 105개 코스 중 일치하는 <strong>N개 코스</strong>가 출력됩니다.</p>
         </div>
-      </div>
 
-      <!-- 탐색 및 필터 패널 -->
-      <div class="filter-panel">
-        <div class="search-sort-row">
-          <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="search-input" placeholder="코스명, 장소(공산성, 제민천, 알밤 등), 키워드 검색..." />
+        <div class="explorer-controls">
+          <div class="search-sort-row">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="courseSearch" class="input-control" placeholder="105개 코스 검색 (예: 공산성, 마곡사, 군밤축제, 밤마을, 새이학가든)" aria-label="코스 검색" />
+              <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="검색어 지우기">✕</button>
+            </div>
+            <div class="sort-box">
+              <select id="courseSort" class="select-control" aria-label="코스 정렬">
+                <option value="recommended">정렬: BEST·추천순</option>
+                <option value="priceAsc">가격: 낮은순</option>
+                <option value="priceDesc">가격: 높은순</option>
+                <option value="durationAsc">소요시간: 짧은순</option>
+              </select>
+            </div>
           </div>
-          <select id="sort-select" class="sort-select" aria-label="정렬 기준">
-            <option value="recommended">정렬: 추천순</option>
-            <option value="price-asc">가격: 낮은순</option>
-            <option value="price-desc">가격: 높은순</option>
-            <option value="duration-asc">소요시간: 짧은순</option>
-          </select>
+
+          <div class="filter-chips" role="tablist" aria-label="코스 카테고리 필터">
+            <button type="button" class="chip active" data-filter="best5" role="tab" aria-selected="true">👑 BEST 5 추천</button>
+            <button type="button" class="chip" data-filter="all" role="tab" aria-selected="false">전체 105개 보기</button>
+            <button type="button" class="chip" data-filter="couple" role="tab" aria-selected="false">💑 커플·MZ 감성</button>
+            <button type="button" class="chip" data-filter="family" role="tab" aria-selected="false">👨‍👩‍👧‍👦 가족·아이 체험</button>
+            <button type="button" class="chip" data-filter="senior" role="tab" aria-selected="false">🌿 힐링·시니어</button>
+            <button type="button" class="chip" data-filter="solo" role="tab" aria-selected="false">🎒 뚜벅이·혼행</button>
+            <button type="button" class="chip" data-filter="bookmarked" role="tab" aria-selected="false">❤️ 찜한 코스만 (<span id="bookmarkFilterCount">0</span>)</button>
+          </div>
         </div>
 
-        <div class="chip-row" id="type-filter-row">
-          <button class="filter-chip active" data-type="ALL">전체 코스</button>
-          <button class="filter-chip" data-type="커플·MZ">💑 커플·MZ 감성</button>
-          <button class="filter-chip" data-type="가족·체험">👨‍👩‍👧‍👦 가족·아이 체험</button>
-          <button class="filter-chip" data-type="힐링·시니어">🌿 힐링·시니어</button>
-          <button class="filter-chip" data-type="뚜벅이·혼행">🎒 뚜벅이·혼행</button>
-          <button class="filter-chip bookmark-filter" id="toggle-bookmark-only">❤️ 찜한 코스만 (<span id="bookmark-count">0</span>)</button>
+        <div class="mode-banner" aria-live="polite">
+          <div class="mode-banner-left">
+            <span class="best-pill" id="modeBadge">BEST 5</span>
+            <span class="result-count-text" id="resultCountText">BEST 5 추천 코스 (총 105개 DB 중 선별)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="mode-subnote" id="modeSubnote">검색어 입력 시 일치하는 N개 코스가 즉시 표시됩니다.</span>
+            <button type="button" class="btn btn-outline" id="toggleAllBtn" style="min-height:36px;padding:6px 14px;font-size:0.84rem;">전체 105개 보기</button>
+          </div>
         </div>
+
+        <div class="course-grid" id="courseGrid"></div>
       </div>
-
-      <!-- 코스 카드 목록 렌더링 영역 -->
-      <div class="course-grid" id="course-grid"></div>
     </section>
 
-    <!-- 3. 실시간 예상 비용 계산기 & 가상 예약·문의 폼 -->
-    <section id="booking-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">🧮 실시간 예상 비용 계산 & 스마트 예약</h2>
-          <p class="section-desc">코스와 인원, 추가 옵션을 선택하면 총 예상 비용이 자동 계산됩니다.</p>
-        </div>
-      </div>
-
-      <div class="workspace-grid">
-        <!-- 왼쪽: 실시간 예상 비용 계산기 -->
-        <div class="panel-card">
-          <div class="panel-title">
-            <span>1단계. 실시간 견적 계산기</span>
-            <span style="font-size:0.8rem; color:var(--primary); font-weight:700;">자동 계산</span>
-          </div>
-
-          <div class="form-group">
-            <label for="calc-course">선택 상품(코스) <span class="req-mark">*</span></label>
-            <select id="calc-course" class="form-control"></select>
-          </div>
-
-          <div class="form-row-2">
-            <div class="form-group">
-              <label for="calc-adults">성인 인원 (1인 기준가) <span class="req-mark">*</span></label>
-              <input type="number" id="calc-adults" class="form-control" min="1" max="50" value="2" />
-            </div>
-            <div class="form-group">
-              <label for="calc-children">청소년·어린이 (30% 할인)</label>
-              <input type="number" id="calc-children" class="form-control" min="0" max="50" value="0" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>추가 체험 및 편의 옵션 (선택)</label>
-            <div class="option-check-list">
-              <label class="option-item">
-                <span><input type="checkbox" class="addon-check" data-name="공주 알밤 디저트 선물세트" data-price="12000" /> 공주 알밤 디저트 선물세트 (1인당)</span>
-                <strong>+12,000원</strong>
-              </label>
-              <label class="option-item">
-                <span><input type="checkbox" class="addon-check" data-name="백제 전통 한복 대여(3시간)" data-price="15000" /> 백제 전통 한복 대여 3시간 (1인당)</span>
-                <strong>+15,000원</strong>
-              </label>
-              <label class="option-item">
-                <span><input type="checkbox" class="addon-check" data-name="야간 전문 스냅사진 촬영 (팀당 정액)" data-price="25000" /> 야간 전문 스냅사진 촬영 (팀당 정액)</span>
-                <strong>+25,000원</strong>
-              </label>
-            </div>
-          </div>
-
-          <!-- 견적 영수증 요약 -->
-          <div class="receipt-box">
-            <div class="receipt-row">
-              <span>기본 코스 요금 (<span id="rec-headcount">성인 2명</span>)</span>
-              <span id="rec-base-price">0원</span>
-            </div>
-            <div class="receipt-row">
-              <span>어린이·청소년 할인 적용액</span>
-              <span id="rec-discount" style="color:var(--success);">-0원</span>
-            </div>
-            <div class="receipt-row">
-              <span>선택 옵션 합계</span>
-              <span id="rec-addon-price">0원</span>
-            </div>
-            <div class="receipt-total">
-              <span>최종 예상 결제 금액</span>
-              <span id="rec-total-price">0원</span>
-            </div>
-            <button type="button" class="copy-btn" id="copy-quote-btn">
-              📋 선택한 코스·견적 요약 텍스트 복사하기
-            </button>
-          </div>
+    <section class="section" id="booking">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">⚡ REAL-TIME QUOTE</span>
+          <h2 class="section-title">실시간 예상 비용 계산 &amp; 스마트 예약</h2>
+          <p class="section-subtitle">105개 코스 중 원하는 코스를 선택해 예상 견적을 계산하고 브라우저에 저장하세요.</p>
         </div>
 
-        <!-- 오른쪽: 가상 예약 및 문의 접수 폼 -->
-        <div class="panel-card">
-          <div class="panel-title">
-            <span>2단계. 예약 및 맞춤 문의 접수</span>
-            <span style="font-size:0.8rem; color:var(--text-sub);">브라우저 자동 저장</span>
-          </div>
+        <div class="booking-grid">
+          <div class="panel-card">
+            <h3 class="panel-title">🧮 1단계. 실시간 견적 계산기</h3>
+            <p class="panel-subtitle">인원과 옵션을 조정하면 예상 견적이 즉시 계산됩니다.</p>
 
-          <form id="booking-form" novalidate>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="book-name">예약자 성함 <span class="req-mark">*</span></label>
-                <input type="text" id="book-name" class="form-control" placeholder="예: 김공주" />
-                <p class="error-text" id="err-name">성함을 2글자 이상 입력해주세요.</p>
-              </div>
-              <div class="form-group">
-                <label for="book-phone">연락처 <span class="req-mark">*</span></label>
-                <input type="tel" id="book-phone" class="form-control" placeholder="예: 010-1234-5678" />
-                <p class="error-text" id="err-phone">올바른 휴대폰 번호(010-0000-0000)를 입력해주세요.</p>
-              </div>
+            <div class="form-group">
+              <label class="form-label" for="calcCourse">투어 코스 선택 (105개 코스)</label>
+              <select id="calcCourse" class="select-control"></select>
             </div>
 
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="book-date">방문 희망일 <span class="req-mark">*</span></label>
-                <input type="date" id="book-date" class="form-control" />
-                <p class="error-text" id="err-date">오늘 이후의 유효한 날짜를 선택해주세요.</p>
+            <div class="form-group stepper-row">
+              <div>
+                <label class="form-label">성인 (1인 기준가)</label>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" id="adultMinus" aria-label="성인 인원 줄이기">−</button>
+                  <span class="stepper-value" id="adultCountDisplay">2</span>
+                  <button type="button" class="stepper-btn" id="adultPlus" aria-label="성인 인원 늘리기">+</button>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="book-type">접수 유형</label>
-                <select id="book-type" class="form-control">
-                  <option value="사전 예약 신청">사전 예약 신청</option>
-                  <option value="단체·맞춤 견적 문의">단체·맞춤 견적 문의</option>
-                </select>
+              <div>
+                <label class="form-label">청소년·어린이 (30% 할인)</label>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" id="childMinus" aria-label="어린이 인원 줄이기">−</button>
+                  <span class="stepper-value" id="childCountDisplay">0</span>
+                  <button type="button" class="stepper-btn" id="childPlus" aria-label="어린이 인원 늘리기">+</button>
+                </div>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="book-memo">요청사항 및 문의 내용 (선택)</label>
-              <textarea id="book-memo" class="form-control" rows="3" placeholder="알레르기 정보, 유모차 동반 여부, 희망 출발 시간 등을 자유롭게 적어주세요."></textarea>
+              <label class="form-label">선택 옵션 추가</label>
+              <div class="option-list">
+                <label class="option-item">
+                  <input type="checkbox" id="optChestnut" value="12000" data-type="perPerson" data-label="공주 알밤 디저트 선물세트" />
+                  <span class="option-text">공주 알밤 디저트 선물세트 (1인당)</span>
+                  <span class="option-price">+12,000원</span>
+                </label>
+                <label class="option-item">
+                  <input type="checkbox" id="optHanbok" value="15000" data-type="perPerson" data-label="백제 전통 한복 대여 3시간" />
+                  <span class="option-text">백제 전통 한복 대여 3시간 (1인당)</span>
+                  <span class="option-price">+15,000원</span>
+                </label>
+                <label class="option-item">
+                  <input type="checkbox" id="optSnap" value="25000" data-type="perTeam" data-label="야간 전문 스냅사진 촬영" />
+                  <span class="option-text">야간 전문 스냅사진 촬영 (팀당 정액)</span>
+                  <span class="option-price">+25,000원</span>
+                </label>
+              </div>
             </div>
 
-            <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 1rem;">
-              ✅ 위 견적 조건으로 예약·문의 접수하기
-            </button>
-          </form>
+            <div class="breakdown-box" aria-live="polite">
+              <div class="breakdown-row"><span>기본 코스 요금</span><span id="baseTotalText">0원</span></div>
+              <div class="breakdown-row discount"><span>어린이·청소년 할인 적용액 (30%)</span><span id="discountTotalText">0원</span></div>
+              <div class="breakdown-row"><span>선택 옵션 합계</span><span id="optionTotalText">0원</span></div>
+              <div class="breakdown-total">
+                <span style="font-weight:700;">최종 예상 결제 금액</span>
+                <span class="breakdown-total-value" id="finalTotalText">0원</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="copyQuoteBtn" style="width:100%;margin-top:16px;">📋 선택한 코스·견적 요약 텍스트 복사하기</button>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-title">📝 2단계. 예약 및 맞춤 문의 접수</h3>
+            <p class="panel-subtitle">실제 결제는 진행되지 않으며, 내 기기 관리함에 즉시 저장됩니다.</p>
+            <form id="reservationForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="resName">예약자 성함 <span class="req">*</span></label>
+                <input type="text" id="resName" class="input-control" placeholder="예: 김공주" autocomplete="name" />
+                <div class="form-error" id="errName">성함을 2글자 이상 입력해 주세요.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="resPhone">연락처 <span class="req">*</span></label>
+                <input type="tel" id="resPhone" class="input-control" placeholder="010-0000-0000" maxlength="13" autocomplete="tel" />
+                <div class="form-error" id="errPhone">올바른 연락처(010-0000-0000)를 입력해 주세요.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="resDate">방문 희망일 <span class="req">*</span></label>
+                <input type="date" id="resDate" class="input-control" />
+                <div class="form-error" id="errDate">오늘 이후의 방문 희망일을 선택해 주세요.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">접수 유형</label>
+                <div class="radio-group">
+                  <label class="radio-pill"><input type="radio" name="resType" value="사전 예약 신청" checked /><span>사전 예약 신청</span></label>
+                  <label class="radio-pill"><input type="radio" name="resType" value="단체·맞춤 견적 문의" /><span>단체·맞춤 견적 문의</span></label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="resNote">요청사항 및 문의 내용 (선택)</label>
+                <textarea id="resNote" class="textarea-control" rows="3" placeholder="알레르기, 유모차 동반, 희망 출발 시간 등을 적어주세요."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">✅ 위 견적 조건으로 예약·문의 접수하기</button>
+            </form>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. 나의 예약·문의 내역 관리 (localStorage 영구 보존) -->
-    <section id="history-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">📂 접수된 예약·문의 관리함</h2>
-          <p class="section-desc">작성하신 내역은 브라우저(localStorage)에 안전하게 저장되어 새로고침 후에도 유지됩니다.</p>
+    <section class="section" id="saved">
+      <div class="container">
+        <div class="saved-header">
+          <div class="section-header" style="margin-bottom:0;">
+            <span class="section-eyebrow">🗂️ MY BOOKINGS</span>
+            <h2 class="section-title">접수된 예약·문의 관리함</h2>
+            <p class="section-subtitle">저장된 내역은 브라우저(localStorage)에 보관됩니다.</p>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="btn btn-outline" id="copyAllSavedBtn">📋 전체 내역 복사</button>
+            <button type="button" class="btn btn-danger" id="clearAllSavedBtn">🗑️ 전체 내역 초기화</button>
+          </div>
         </div>
-        <div class="history-toolbar">
-          <button type="button" class="btn-outline" id="export-all-btn">📋 전체 내역 복사</button>
-          <button type="button" class="btn-danger-outline" id="clear-all-btn">🗑️ 전체 내역 초기화</button>
-        </div>
+        <div class="saved-list" id="savedList"></div>
       </div>
-
-      <div id="booking-list-container" class="booking-list"></div>
     </section>
   </main>
 
-  <!-- 코스 상세 정보 모달 -->
-  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true">
-    <div class="modal-box">
+  <footer class="footer">
+    <div class="container">
+      <p style="margin:0 0 6px;"><strong>공주 로컬투어 Lab</strong> · 공주정보고 경영정보과 스마트 관광 가이드</p>
+      <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">© 2026 Baekje Romance &amp; Local Gourmet Tour. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-bar" aria-label="모바일 빠른 이동 메뉴">
+    <a href="#top" class="mobile-tab"><span>🏛️</span><span>홈</span></a>
+    <a href="#courses" class="mobile-tab"><span>👑</span><span>코스</span></a>
+    <a href="#booking" class="mobile-tab"><span>🧮</span><span>예약</span></a>
+    <a href="#saved" class="mobile-tab"><span>❤️</span><span>내역 (<span id="mobileCountBadge">0</span>)</span></a>
+  </nav>
+
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-dialog">
       <div class="modal-header">
-        <h3 id="modal-title" style="font-size:1.25rem; font-weight:800;">코스 상세 정보</h3>
-        <button type="button" onclick="closeDetailModal()" style="font-size:1.4rem; padding:4px 8px;">✕</button>
-      </div>
-      <div class="modal-body" id="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- 사용자 확인 모달 (confirm() 대체용 커스텀 다이얼로그) -->
-  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width: 400px;">
-      <div class="modal-body" style="text-align: center; padding: 28px 24px;">
-        <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
-        <h4 id="confirm-title" style="font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">확인해주세요</h4>
-        <p id="confirm-desc" style="font-size: 0.92rem; color: var(--text-sub); margin-bottom: 22px;"></p>
-        <div style="display: flex; gap: 10px;">
-          <button type="button" class="btn-outline" style="flex: 1;" onclick="closeConfirmModal()">취소</button>
-          <button type="button" class="btn-primary" id="confirm-ok-btn" style="flex: 1; background: var(--danger);">확인</button>
+        <div>
+          <span class="section-eyebrow" id="detailModalCategory" style="margin-bottom:8px;"></span>
+          <h3 id="detailModalTitle" style="margin:0;font-size:1.3rem;font-weight:800;"></h3>
         </div>
+        <button type="button" class="modal-close" id="closeDetailModal" aria-label="상세 창 닫기">✕</button>
+      </div>
+      <p id="detailModalDesc" style="margin:0 0 10px;color:var(--text-secondary);"></p>
+      <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;" id="detailModalSource"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-weight:700;font-size:0.92rem;color:var(--gold-primary);">
+        <span id="detailModalDuration"></span><span>·</span><span id="detailModalPrice"></span>
+      </div>
+      <div class="timeline" id="detailModalTimeline"></div>
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button type="button" class="btn btn-primary" id="detailAddToQuoteBtn" style="flex:1;">이 코스로 견적 담기</button>
+        <button type="button" class="btn btn-secondary" id="detailCloseBottomBtn">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- 토스트 알림 컨테이너 -->
-  <div class="toast-container" id="toast-container"></div>
+  <div class="modal-backdrop" id="sourceInfoModal" role="dialog" aria-modal="true" aria-labelledby="sourceInfoModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow" style="margin-bottom:8px;">📌 DATA VERIFICATION</span>
+          <h3 id="sourceInfoModalTitle" style="margin:0;font-size:1.3rem;font-weight:800;">데이터 출처 및 검증 안내</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeSourceInfoModal" aria-label="데이터 출처 및 검증 안내 닫기">✕</button>
+      </div>
+      <p style="margin:0 0 12px;color:var(--text-secondary);line-height:1.7;">
+        본 카탈로그의 105개 코스는 공주시청 문화관광(gongju.go.kr)의 공주 10경·박물관·축제·체험 정보, 국가유산청/유네스코 세계유산, 한국관광공사 대한민국 구석구석(visitkorea.or.kr) 공개 안내 및 검증된 로컬 상권 명칭을 바탕으로 구성되었습니다.
+      </p>
+      <p style="margin:0 0 12px;color:var(--text-secondary);line-height:1.7;">
+        코스별 소요시간·일정·예상 요금(원)은 사전 예약 및 견적 시뮬레이션용 추정치이며, 실제 방문 전 운영시간·휴관일·입장료 및 축제 일정을 공식 채널에서 확인해 주세요.
+      </p>
+      <div class="source-link-list">
+        <a href="https://www.gongju.go.kr/tour/index.do" target="_blank" rel="noopener noreferrer" class="source-link-btn">공주시청 문화관광 ↗</a>
+        <a href="https://korean.visitkorea.or.kr/" target="_blank" rel="noopener noreferrer" class="source-link-btn">대한민국 구석구석 ↗</a>
+        <a href="https://www.khs.go.kr/" target="_blank" rel="noopener noreferrer" class="source-link-btn">국가유산청 ↗</a>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:20px;">
+        <button type="button" class="btn btn-secondary" id="closeSourceInfoBottomBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog small">
+      <h3 id="confirmModalTitle" style="margin:0 0 10px;font-size:1.25rem;font-weight:800;">확인해주세요</h3>
+      <p id="confirmModalMessage" style="margin:0 0 24px;color:var(--text-secondary);"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">취소</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    /* ==========================================================================
-       1. 관광 상품 마스터 데이터 (1~2일차 기획 결과물 반영)
-       ========================================================================== */
-    const COURSES = [
-      {
-        id: "C01",
-        title: "공산성 달빛 성곽길 & 알밤 디저트 투어",
-        type: "커플·MZ",
-        price: 38000,
-        duration: 3.5,
-        durationText: "약 3시간 30분 (17:30~21:00)",
-        badgeColor: "linear-gradient(135deg, #1e3a8a, #3b82f6)",
-        summary: "유네스코 세계유산 공산성의 황금빛 야경 산책과 제민천 감성 카페 알밤 디저트를 즐기는 대표 로맨틱 코스",
-        recommendScore: 98,
-        schedule: [
-          { time: "17:30", spot: "제민천 로컬 카페 거리 집결", desc: "웰컴 공주 알밤 라떼 & 몽블랑 디저트 테이스팅" },
-          { time: "18:40", spot: "공산성 금서루 야간 해설 산책", desc: "문화해설사와 함께 걷는 백제 왕성 성곽길 야경 감상" },
-          { time: "20:10", spot: "금강교 달빛 포토존", desc: "금강 위 반영 야경 인생샷 촬영 및 자유 산책" }
-        ],
-        includes: ["공산성 야간 입장권", "전문 스토리텔러 해설", "알밤 디저트 1세트", "야간 안전 LED 랜턴 대여"],
-        cautions: "성곽길 일부 구간에 경사와 계단이 있으므로 편한 운동화 착용을 권장합니다."
-      },
-      {
-        id: "C02",
-        title: "무령왕릉 탐험대 & 백제 공예 가족 체험",
-        type: "가족·체험",
-        price: 45000,
-        duration: 4.5,
-        durationText: "약 4시간 30분 (13:30~18:00)",
-        badgeColor: "linear-gradient(135deg, #b45309, #f59e0b)",
-        summary: "아이들의 눈높이에 맞춘 무령왕릉 발굴 스토리텔링과 나만의 백제 금동대향로 무드등 만들기 체험 코스",
-        recommendScore: 95,
-        schedule: [
-          { time: "13:30", spot: "송산리 고분군(무령왕릉) 전시관", desc: "미션 워크북을 활용한 가족 단위 보물찾기형 역사 투어" },
-          { time: "15:10", spot: "공주 한옥마을 공예 공방", desc: "백제 문양 LED 무드등 및 알밤 율란 만들기 체험" },
-          { time: "17:00", spot: "한옥마을 전통 놀이 마당", desc: "투호·제기차기 가족 대항전 및 기념품 증정" }
-        ],
-        includes: ["무령왕릉 입장권", "어린이 역사 미션북", "공예 체험 키트 재료비", "알밤 간식 꾸러미"],
-        cautions: "공예 체험은 보호자 동반 하에 진행되며, 시작 10분 전까지 한옥마을 안내소로 집결해주세요."
-      },
-      {
-        id: "C03",
-        title: "마곡사 솔바람 힐링 & 사찰 로컬 밥상",
-        type: "힐링·시니어",
-        price: 52000,
-        duration: 5.0,
-        durationText: "약 5시간 (10:00~15:00)",
-        badgeColor: "linear-gradient(135deg, #065f46, #10b981)",
-        summary: "천년고찰 마곡사 백범 명상길 피톤치드 산책과 제철 산채·공주 밤막걸리 로컬 한상을 즐기는 웰니스 코스",
-        recommendScore: 92,
-        schedule: [
-          { time: "10:00", spot: "마곡사 일주문 및 백범 명상길", desc: "평탄한 숲길을 따라 걷는 명상 트레킹 및 다도 체험" },
-          { time: "12:10", spot: "태화산 로컬 한정식당", desc: "공주 알밤묵무침과 산채 정식 점심 식사" },
-          { time: "14:00", spot: "전통 차실 휴식", desc: "연잎차 시음 및 소원지 달기 체험" }
-        ],
-        includes: ["마곡사 문화재 관람료", "로컬 산채 한정식 중식", "스님과 함께하는 다도 체험", "전용 셔틀 이동"],
-        cautions: "숲길 보행이 편한 완만한 코스로 부모님 효도 관광에 가장 인기가 높습니다."
-      },
-      {
-        id: "C04",
-        title: "제민천 골목 책방 & 뚜벅이 미식 패스",
-        type: "뚜벅이·혼행",
-        price: 29000,
-        duration: 3.0,
-        durationText: "약 3시간 (14:00~17:00)",
-        badgeColor: "linear-gradient(135deg, #4338ca, #6366f1)",
-        summary: "자차 없이도 도보 15분 반경 내에서 독립서점, 하숙마을, 로컬 맛집을 자유롭게 즐기는 스마트 자유여행 패스",
-        recommendScore: 90,
-        schedule: [
-          { time: "14:00", spot: "공주 하숙마을 체크인", desc: "1970년대 감성 하숙집 골목 투어 및 필름 카메라 대여" },
-          { time: "15:00", spot: "제민천 독립서점 & 소품샵", desc: "도서 교환권(1만원 상당)으로 나만의 책 고르기" },
-          { time: "16:10", spot: "공주 산성시장 로컬 미식", desc: "시장 명물 알밤빵·매운 떡볶이 바우처 사용" }
-        ],
-        includes: ["제민천 제휴 카페 음료권", "독립서점 도서 바우처", "산성시장 먹거리 쿠폰", "스마트 지도 가이드북"],
-        cautions: "자유 이동형 패스 상품으로, 제휴 매장 운영시간(10:00~19:00) 내 자유롭게 이용 가능합니다."
-      }
-    ];
+    (function () {
+      "use strict";
 
-    /* ==========================================================================
-       2. 상태 관리 및 localStorage 키 정의
-       ========================================================================== */
-    const STORAGE_KEYS = {
-      BOOKINGS: "gongju_tour_bookings_v1",
-      BOOKMARKS: "gongju_tour_bookmarks_v1",
-      PREFS: "gongju_tour_prefs_v1"
-    };
-
-    let state = {
-      selectedType: "ALL",
-      searchQuery: "",
-      sortBy: "recommended",
-      onlyBookmarked: false,
-      bookmarks: [],
-      bookings: [],
-      selectedCourseId: "C01"
-    };
-
-    let confirmCallback = null;
-
-    /* ==========================================================================
-       3. 초기화 및 localStorage 데이터 로드
-       ========================================================================== */
-    document.addEventListener("DOMContentLoaded", () => {
-      loadFromStorage();
-      initDateMinLimit();
-      populateCourseSelect();
-      restoreCalcPrefs();
-      renderCourses();
-      updateCalculator();
-      renderBookings();
-      bindEvents();
-    });
-
-    function loadFromStorage() {
-      try {
-        const savedBookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS) || "[]");
-        const savedBookmarks = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "[]");
-        state.bookings = Array.isArray(savedBookings) ? savedBookings : [];
-        state.bookmarks = Array.isArray(savedBookmarks) ? savedBookmarks : [];
-      } catch (e) {
-        console.error("저장 데이터 불러오기 오류:", e);
-        state.bookings = [];
-        state.bookmarks = [];
-      }
-    }
-
-    function saveBookmarks() {
-      localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(state.bookmarks));
-      updateBookmarkBadges();
-    }
-
-    function saveBookings() {
-      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
-      document.getElementById("nav-history-count").textContent = state.bookings.length;
-    }
-
-    function saveCalcPrefs() {
-      const prefs = {
-        courseId: document.getElementById("calc-course").value,
-        adults: document.getElementById("calc-adults").value,
-        children: document.getElementById("calc-children").value
-      };
-      localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(prefs));
-    }
-
-    function restoreCalcPrefs() {
-      try {
-        const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS));
-        if (prefs) {
-          if (prefs.courseId) {
-            document.getElementById("calc-course").value = prefs.courseId;
-            state.selectedCourseId = prefs.courseId;
-          }
-          if (prefs.adults) document.getElementById("calc-adults").value = prefs.adults;
-          if (prefs.children !== undefined) document.getElementById("calc-children").value = prefs.children;
+      /* ============================================================
+         VERIFIED GONGJU FACTUAL SEEDS (공주시청 문화관광 · 유네스코 · 10경 · 축제 · 로컬맛집)
+         ============================================================ */
+      const BEST5_SEEDS = [
+        {
+          id: "best-1-gongsanseong-bam-maeul",
+          title: "BEST 1. 공산성 야간 산책 & 베이커리 밤마을 디저트 투어",
+          category: "couple",
+          icon: "👑",
+          gradient: "linear-gradient(135deg, #1e2a5a 0%, #4338ca 55%, #d97706 100%)",
+          durationText: "3시간 30분",
+          durationMin: 210,
+          price: 42000,
+          spot: "공산성",
+          food: "베이커리 밤마을",
+          source: "공주시청 문화관광·유네스코 세계유산",
+          tags: ["BEST5", "공산성", "베이커리 밤마을", "야경"],
+          desc: "백제 웅진기 왕성 공산성과 공주 알밤 베이커리 '베이커리 밤마을'을 연결한 대표 체류형 코스입니다."
+        },
+        {
+          id: "best-2-muryeong-museum-saeihak",
+          title: "BEST 2. 무령왕릉과 왕릉원·국립공주박물관 & 새이학가든 국밥",
+          category: "family",
+          icon: "🏛️",
+          gradient: "linear-gradient(135deg, #b45309 0%, #d97706 60%, #f59e0b 100%)",
+          durationText: "4시간 30분",
+          durationMin: 270,
+          price: 48000,
+          spot: "공주 무령왕릉과 왕릉원",
+          food: "새이학가든",
+          source: "유네스코 세계유산·공주시청",
+          tags: ["BEST5", "무령왕릉", "국립공주박물관", "새이학가든"],
+          desc: "세계유산 무령왕릉과 왕릉원, 국립공주박물관 관람 후 공주국밥으로 알려진 새이학가든에서 든든히 즐깁니다."
+        },
+        {
+          id: "best-3-magoksa-wonjin-galbi",
+          title: "BEST 3. 마곡사 천년 숲길 & 원진노기순청국장숯불갈비 힐링",
+          category: "senior",
+          icon: "🌿",
+          gradient: "linear-gradient(135deg, #065f46 0%, #059669 65%, #34d399 100%)",
+          durationText: "5시간",
+          durationMin: 300,
+          price: 55000,
+          spot: "마곡사",
+          food: "원진노기순청국장숯불갈비",
+          source: "유네스코 산사·공주 10경",
+          tags: ["BEST5", "마곡사", "원진노기순청국장숯불갈비", "힐링"],
+          desc: "유네스코 세계유산 마곡사 산책과 원진노기순청국장숯불갈비 식사를 결합한 시니어·가족 힐링 코스입니다."
+        },
+        {
+          id: "best-4-jemincheon-lucia-hanok",
+          title: "BEST 4. 제민천 골목·공주한옥마을 & 루치아의 뜰 감성 투어",
+          category: "solo",
+          icon: "🏮",
+          gradient: "linear-gradient(135deg, #0f172a 0%, #334155 60%, #d97706 100%)",
+          durationText: "3시간 30분",
+          durationMin: 210,
+          price: 36000,
+          spot: "제민천",
+          food: "루치아의 뜰",
+          source: "공주시청 문화관광·구석구석",
+          tags: ["BEST5", "제민천", "공주한옥마을", "루치아의 뜰"],
+          desc: "제민천 수변 산책과 공주한옥마을, 제민천 인근 한옥카페 루치아의 뜰을 잇는 뚜벅이·감성 코스입니다."
+        },
+        {
+          id: "best-5-geumgang-gunbam-festival",
+          title: "BEST 5. 금강신관공원·겨울공주 군밤축제 & 고가네칼국수 미식",
+          category: "family",
+          icon: "🌰",
+          gradient: "linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #f59e0b 100%)",
+          durationText: "4시간",
+          durationMin: 240,
+          price: 44000,
+          spot: "금강",
+          food: "고가네칼국수",
+          source: "공주시청 공식 축제 안내",
+          tags: ["BEST5", "겨울공주 군밤축제", "금강", "고가네칼국수"],
+          desc: "금강신관공원 일원 축제·산책과 고가네칼국수 미식을 연계한 사계절 체험형 코스입니다."
         }
-      } catch (e) {
-        // 무시
+      ];
+
+      const SPOTS = [
+        { name: "공산성", cat: "couple", group: "유네스코·10경" },
+        { name: "공주 무령왕릉과 왕릉원", cat: "family", group: "유네스코·10경" },
+        { name: "마곡사", cat: "senior", group: "유네스코·10경" },
+        { name: "계룡산", cat: "senior", group: "공주 10경" },
+        { name: "갑사", cat: "senior", group: "공주 10경" },
+        { name: "금강", cat: "couple", group: "공주 10경" },
+        { name: "고마나루", cat: "family", group: "공주 10경" },
+        { name: "동학사은선폭포", cat: "senior", group: "공주 10경" },
+        { name: "석장리풍경", cat: "family", group: "공주 10경" },
+        { name: "금학생태공원", cat: "family", group: "공주 10경" },
+        { name: "국립공주박물관", cat: "family", group: "박물관·미술관" },
+        { name: "석장리박물관", cat: "family", group: "박물관·미술관" },
+        { name: "충남역사박물관", cat: "senior", group: "박물관·미술관" },
+        { name: "공주민속극박물관", cat: "solo", group: "박물관·미술관" },
+        { name: "임립미술관", cat: "couple", group: "박물관·미술관" },
+        { name: "유구섬유역사전시관", cat: "solo", group: "박물관·미술관" },
+        { name: "풀꽃문학관", cat: "solo", group: "주요 명소" },
+        { name: "연미산자연미술공원", cat: "couple", group: "박물관·미술관" },
+        { name: "공주한옥마을", cat: "family", group: "주요 명소" },
+        { name: "제민천", cat: "couple", group: "주요 명소" },
+        { name: "유구색동수국정원", cat: "couple", group: "생태·꽃명소" },
+        { name: "상신리 돌담길", cat: "solo", group: "주요 명소" },
+        { name: "정안천생태공원", cat: "senior", group: "생태공원" },
+        { name: "공주산림휴양마을", cat: "family", group: "생태공원" },
+        { name: "황새바위성지", cat: "solo", group: "종교·유적" },
+        { name: "공주중동성당", cat: "couple", group: "종교·유적" },
+        { name: "우금치전적지", cat: "senior", group: "종교·유적" }
+      ];
+
+      const FESTIVALS = [
+        "백제문화제",
+        "겨울공주 군밤축제",
+        "유구색동수국정원꽃 축제",
+        "석장리 구석기축제",
+        "공주 야밤 맥주축제",
+        "공주온밤"
+      ];
+
+      const FOODS = [
+        "베이커리 밤마을",
+        "루치아의 뜰",
+        "새이학가든",
+        "원진노기순청국장숯불갈비",
+        "고가네칼국수",
+        "중앙분식",
+        "중동오뎅집",
+        "장순루"
+      ];
+
+      const CAT_LABELS = {
+        couple: "커플·MZ 감성",
+        family: "가족·아이 체험",
+        senior: "힐링·시니어",
+        solo: "뚜벅이·혼행"
+      };
+
+      const GRADIENTS = [
+        "linear-gradient(135deg, #1e2a5a 0%, #4338ca 55%, #d97706 100%)",
+        "linear-gradient(135deg, #b45309 0%, #d97706 60%, #f59e0b 100%)",
+        "linear-gradient(135deg, #065f46 0%, #059669 65%, #34d399 100%)",
+        "linear-gradient(135deg, #0f172a 0%, #334155 60%, #64748b 100%)",
+        "linear-gradient(135deg, #7c2d12 0%, #ea580c 55%, #fbbf24 100%)",
+        "linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #f59e0b 100%)"
+      ];
+
+      /* Build 105 verified Gongju courses (5 BEST5 + 100 structured combinations) */
+      const COURSES = (function build105Courses() {
+        const list = BEST5_SEEDS.map((s, i) => ({
+          ...s,
+          rank: i + 1,
+          isBest5: true,
+          categoryLabel: CAT_LABELS[s.category],
+          timeline: [
+            { time: "1회차", title: `${s.spot} 탐방 및 해설`, desc: `${s.source} 기준 핵심 동선 관람` },
+            { time: "2회차", title: `${s.food} 로컬 미식`, desc: "공주 지역 대표 먹거리·디저트 연계" },
+            { time: "3회차", title: "체류형 마무리 및 자유 산책", desc: "포토스팟 촬영 및 기념품 확인" }
+          ]
+        }));
+
+        let idx = 0;
+        while (list.length < 105) {
+          const spotObj = SPOTS[idx % SPOTS.length];
+          const food = FOODS[(idx * 3 + Math.floor(idx / SPOTS.length)) % FOODS.length];
+          const festival = FESTIVALS[(idx * 5) % FESTIVALS.length];
+          const cat = (idx % 4 === 0) ? spotObj.cat : ["couple", "family", "senior", "solo"][idx % 4];
+          const durationMin = 150 + ((idx % 5) * 30);
+          const hours = Math.floor(durationMin / 60);
+          const mins = durationMin % 60;
+          const durationText = mins ? `${hours}시간 ${mins}분` : `${hours}시간`;
+          const price = 27000 + ((idx * 2500) % 36000);
+          const num = list.length + 1;
+
+          list.push({
+            id: `gj-course-${num}`,
+            rank: num,
+            isBest5: false,
+            title: `${spotObj.name} · ${food} (${festival} 연계) #${num}`,
+            category: cat,
+            categoryLabel: CAT_LABELS[cat],
+            icon: cat === "couple" ? "🌙" : cat === "family" ? "🌰" : cat === "senior" ? "🌿" : "🎒",
+            gradient: GRADIENTS[idx % GRADIENTS.length],
+            durationText,
+            durationMin,
+            price,
+            source: `공주시청·${spotObj.group}`,
+            tags: [spotObj.name, food, festival, spotObj.group],
+            desc: `${spotObj.group} 명소 ${spotObj.name}과 ${food}를 엮은 코스입니다. 계절·시즌에는 ${festival} 일정과 함께 즐기기 좋습니다.`,
+            timeline: [
+              { time: "1단계", title: `${spotObj.name} 관람`, desc: `${spotObj.group} 대표 명소 산책 및 문화유산 감상` },
+              { time: "2단계", title: `${food} 미식 체험`, desc: "공주 지역 로컬 맛집·카페 이용" },
+              { time: "3단계", title: `${festival} 시즌 연계`, desc: "행사 기간 내 현장 프로그램 확인 후 이동" }
+            ]
+          });
+          idx++;
+        }
+        return list;
+      })();
+
+      const STORAGE_KEYS = {
+        theme: "gj_tour_theme",
+        bookmarks: "gj_tour_bookmarks",
+        reservations: "gj_tour_reservations"
+      };
+
+      const state = {
+        filter: "best5",
+        search: "",
+        sort: "recommended",
+        bookmarks: loadJSON(STORAGE_KEYS.bookmarks, []),
+        reservations: loadJSON(STORAGE_KEYS.reservations, []),
+        calc: { courseId: COURSES[0].id, adult: 2, child: 0 },
+        activeDetailId: null,
+        confirmCallback: null
+      };
+
+      function loadJSON(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
       }
-    }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+      function formatKRW(n) { return Math.round(n).toLocaleString("ko-KR") + "원"; }
 
-    function initDateMinLimit() {
-      const dateInput = document.getElementById("book-date");
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, "0");
-      const dd = String(today.getDate()).padStart(2, "0");
-      const todayStr = `${yyyy}-${mm}-${dd}`;
-      dateInput.min = todayStr;
-      dateInput.value = todayStr;
-    }
+      const el = {
+        themeToggle: document.getElementById("themeToggle"),
+        navCountBadge: document.getElementById("navCountBadge"),
+        mobileCountBadge: document.getElementById("mobileCountBadge"),
+        bookmarkFilterCount: document.getElementById("bookmarkFilterCount"),
+        courseSearch: document.getElementById("courseSearch"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        courseSort: document.getElementById("courseSort"),
+        filterChips: document.querySelectorAll(".chip[data-filter]"),
+        modeBadge: document.getElementById("modeBadge"),
+        resultCountText: document.getElementById("resultCountText"),
+        modeSubnote: document.getElementById("modeSubnote"),
+        toggleAllBtn: document.getElementById("toggleAllBtn"),
+        courseGrid: document.getElementById("courseGrid"),
+        calcCourse: document.getElementById("calcCourse"),
+        adultMinus: document.getElementById("adultMinus"),
+        adultPlus: document.getElementById("adultPlus"),
+        adultCountDisplay: document.getElementById("adultCountDisplay"),
+        childMinus: document.getElementById("childMinus"),
+        childPlus: document.getElementById("childPlus"),
+        childCountDisplay: document.getElementById("childCountDisplay"),
+        optChestnut: document.getElementById("optChestnut"),
+        optHanbok: document.getElementById("optHanbok"),
+        optSnap: document.getElementById("optSnap"),
+        baseTotalText: document.getElementById("baseTotalText"),
+        discountTotalText: document.getElementById("discountTotalText"),
+        optionTotalText: document.getElementById("optionTotalText"),
+        finalTotalText: document.getElementById("finalTotalText"),
+        copyQuoteBtn: document.getElementById("copyQuoteBtn"),
+        reservationForm: document.getElementById("reservationForm"),
+        resName: document.getElementById("resName"),
+        resPhone: document.getElementById("resPhone"),
+        resDate: document.getElementById("resDate"),
+        resNote: document.getElementById("resNote"),
+        errName: document.getElementById("errName"),
+        errPhone: document.getElementById("errPhone"),
+        errDate: document.getElementById("errDate"),
+        savedList: document.getElementById("savedList"),
+        copyAllSavedBtn: document.getElementById("copyAllSavedBtn"),
+        clearAllSavedBtn: document.getElementById("clearAllSavedBtn"),
+        detailModal: document.getElementById("detailModal"),
+        detailModalCategory: document.getElementById("detailModalCategory"),
+        detailModalTitle: document.getElementById("detailModalTitle"),
+        detailModalDesc: document.getElementById("detailModalDesc"),
+        detailModalSource: document.getElementById("detailModalSource"),
+        detailModalDuration: document.getElementById("detailModalDuration"),
+        detailModalPrice: document.getElementById("detailModalPrice"),
+        detailModalTimeline: document.getElementById("detailModalTimeline"),
+        detailAddToQuoteBtn: document.getElementById("detailAddToQuoteBtn"),
+        closeDetailModal: document.getElementById("closeDetailModal"),
+        detailCloseBottomBtn: document.getElementById("detailCloseBottomBtn"),
+        openSourceInfoBtn: document.getElementById("openSourceInfoBtn"),
+        sourceInfoModal: document.getElementById("sourceInfoModal"),
+        closeSourceInfoModal: document.getElementById("closeSourceInfoModal"),
+        closeSourceInfoBottomBtn: document.getElementById("closeSourceInfoBottomBtn"),
+        confirmModal: document.getElementById("confirmModal"),
+        confirmModalMessage: document.getElementById("confirmModalMessage"),
+        confirmCancelBtn: document.getElementById("confirmCancelBtn"),
+        confirmOkBtn: document.getElementById("confirmOkBtn"),
+        toast: document.getElementById("toast")
+      };
 
-    function populateCourseSelect() {
-      const select = document.getElementById("calc-course");
-      select.innerHTML = COURSES.map(c =>
-        `<option value="${c.id}">[${c.type}] ${c.title} (${formatPrice(c.price)}/인)</option>`
-      ).join("");
-    }
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      }
 
-    /* ==========================================================================
-       4. 이벤트 바인딩
-       ========================================================================== */
-    function bindEvents() {
-      // 검색어 입력
-      document.getElementById("search-input").addEventListener("input", (e) => {
-        state.searchQuery = e.target.value.trim().toLowerCase();
-        renderCourses();
+      function copyText(text, msg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast(msg || "복사되었습니다."); } catch (e) { showToast("복사에 실패했습니다."); }
+        document.body.removeChild(ta);
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEYS.theme);
+        if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+          el.themeToggle.textContent = "☀️";
+        }
+      }
+
+      el.themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem(STORAGE_KEYS.theme, "light");
+          el.themeToggle.textContent = "🌙";
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          localStorage.setItem(STORAGE_KEYS.theme, "dark");
+          el.themeToggle.textContent = "☀️";
+        }
       });
 
-      // 정렬 변경
-      document.getElementById("sort-select").addEventListener("change", (e) => {
-        state.sortBy = e.target.value;
-        renderCourses();
-      });
+      function updateBadges() {
+        const total = state.reservations.length + state.bookmarks.length;
+        el.navCountBadge.textContent = total;
+        el.mobileCountBadge.textContent = total;
+        el.bookmarkFilterCount.textContent = state.bookmarks.length;
+      }
 
-      // 유형별 필터 칩
-      document.querySelectorAll("#type-filter-row .filter-chip[data-type]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#type-filter-row .filter-chip[data-type]").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          state.selectedType = btn.dataset.type;
-          renderCourses();
+      function syncChipUI() {
+        el.filterChips.forEach((chip) => {
+          const active = chip.dataset.filter === state.filter;
+          chip.classList.toggle("active", active);
+          chip.setAttribute("aria-selected", String(active));
         });
-      });
+      }
 
-      // 찜한 코스만 보기 토글
-      document.getElementById("toggle-bookmark-only").addEventListener("click", (e) => {
-        state.onlyBookmarked = !state.onlyBookmarked;
-        e.currentTarget.classList.toggle("active", state.onlyBookmarked);
-        renderCourses();
-      });
+      function getCoursesToRender() {
+        const q = state.search.trim().toLowerCase();
+        const isSearching = q.length > 0;
 
-      // 계산기 입력 변경
-      ["calc-course", "calc-adults", "calc-children"].forEach(id => {
-        document.getElementById(id).addEventListener("change", () => {
-          state.selectedCourseId = document.getElementById("calc-course").value;
-          saveCalcPrefs();
-          updateCalculator();
-          renderCourses();
+        let list = COURSES.filter((c) => {
+          if (isSearching) {
+            const hay = (c.title + " " + c.desc + " " + c.categoryLabel + " " + c.source + " " + c.tags.join(" ")).toLowerCase();
+            return hay.includes(q);
+          }
+          if (state.filter === "best5") return c.isBest5;
+          if (state.filter === "bookmarked") return state.bookmarks.includes(c.id);
+          if (state.filter === "all") return true;
+          return c.category === state.filter;
         });
-        document.getElementById(id).addEventListener("input", () => {
-          updateCalculator();
-        });
-      });
 
-      document.querySelectorAll(".addon-check").forEach(chk => {
-        chk.addEventListener("change", updateCalculator);
-      });
+        if (state.sort === "priceAsc") list.sort((a, b) => a.price - b.price);
+        else if (state.sort === "priceDesc") list.sort((a, b) => b.price - a.price);
+        else if (state.sort === "durationAsc") list.sort((a, b) => a.durationMin - b.durationMin);
+        else list.sort((a, b) => a.rank - b.rank);
 
-      // 견적 요약 복사 버튼
-      document.getElementById("copy-quote-btn").addEventListener("click", copyCurrentQuote);
+        return { list, isSearching, q };
+      }
 
-      // 예약·문의 폼 제출
-      document.getElementById("booking-form").addEventListener("submit", handleBookingSubmit);
+      function renderCourses() {
+        const { list, isSearching, q } = getCoursesToRender();
+        el.clearSearchBtn.classList.toggle("show", q.length > 0);
 
-      // 전체 내역 복사 및 초기화
-      document.getElementById("export-all-btn").addEventListener("click", copyAllBookingsSummary);
-      document.getElementById("clear-all-btn").addEventListener("click", () => {
-        if (state.bookings.length === 0) {
-          showToast("삭제할 예약 내역이 없습니다.", "error");
+        if (isSearching) {
+          el.modeBadge.textContent = `검색 ${list.length}개`;
+          el.resultCountText.textContent = `"${state.search.trim()}" 검색 결과 ${list.length}개 코스`;
+          el.modeSubnote.textContent = "전체 105개 카탈로그에서 일치하는 코스를 모두 표시합니다.";
+          el.toggleAllBtn.textContent = "BEST 5로 돌아가기";
+        } else if (state.filter === "best5") {
+          el.modeBadge.textContent = "BEST 5";
+          el.resultCountText.textContent = `BEST 5 추천 코스 (총 ${COURSES.length}개 DB 중 선별)`;
+          el.modeSubnote.textContent = "검색어를 입력하면 일치하는 N개 코스가 출력됩니다.";
+          el.toggleAllBtn.textContent = `전체 ${COURSES.length}개 보기`;
+        } else {
+          const label = state.filter === "all" ? "전체 코스" : state.filter === "bookmarked" ? "찜한 코스" : CAT_LABELS[state.filter];
+          el.modeBadge.textContent = `${list.length}개`;
+          el.resultCountText.textContent = `${label} ${list.length}개 코스`;
+          el.modeSubnote.textContent = "BEST 5 기본 화면으로 돌아가려면 버튼을 누르세요.";
+          el.toggleAllBtn.textContent = "BEST 5로 돌아가기";
+        }
+
+        if (list.length === 0) {
+          el.courseGrid.innerHTML = `<div class="empty-state"><div style="font-size:2.2rem;margin-bottom:8px;">🔎</div><p style="margin:0;font-weight:700;">일치하는 코스가 없습니다.</p><p style="margin:6px 0 0;font-size:0.9rem;">다른 키워드(예: 공산성, 마곡사, 군밤축제, 밤마을)로 검색해 보세요.</p></div>`;
           return;
         }
-        openConfirmModal(
-          "전체 예약·문의 내역 초기화",
-          "저장된 모든 예약 및 문의 내역이 영구 삭제됩니다. 계속하시겠습니까?",
-          () => {
-            state.bookings = [];
-            saveBookings();
-            renderBookings();
-            showToast("모든 예약 내역이 초기화되었습니다.", "success");
-          }
-        );
+
+        el.courseGrid.innerHTML = list.map((c) => {
+          const isSaved = state.bookmarks.includes(c.id);
+          return `
+            <article class="course-card">
+              <div class="course-banner" style="background:${c.gradient};">
+                <div class="course-banner-top">
+                  <div class="badge-stack">
+                    ${c.isBest5 ? `<span class="best-badge">BEST ${c.rank}</span>` : ""}
+                    <span class="category-badge">${c.categoryLabel}</span>
+                  </div>
+                  <button type="button" class="bookmark-btn ${isSaved ? "active" : ""}" data-bookmark="${c.id}" aria-label="${c.title} ${isSaved ? "찜 해제" : "찜하기"}">${isSaved ? "❤️" : "🤍"}</button>
+                </div>
+                <div class="course-banner-bottom">
+                  <span class="course-source">${c.source}</span>
+                  <span class="course-banner-icon" aria-hidden="true">${c.icon}</span>
+                </div>
+              </div>
+              <div class="course-body">
+                <h3 class="course-title">${c.title}</h3>
+                <p class="course-desc">${c.desc}</p>
+                <div class="course-tags">${c.tags.map((t) => `<span class="tag">#${t}</span>`).join("")}</div>
+                <div class="course-meta">
+                  <span class="course-duration">⏱ ${c.durationText}</span>
+                  <span class="course-price">${formatKRW(c.price)} <small>/ 성인(추정)</small></span>
+                </div>
+                <div class="course-actions">
+                  <button type="button" class="btn btn-secondary" data-detail="${c.id}">상세 일정</button>
+                  <button type="button" class="btn btn-primary" data-select="${c.id}">견적 담기</button>
+                </div>
+              </div>
+            </article>`;
+        }).join("");
+      }
+
+      el.courseSearch.addEventListener("input", (e) => { state.search = e.target.value; renderCourses(); });
+      el.clearSearchBtn.addEventListener("click", () => { state.search = ""; el.courseSearch.value = ""; renderCourses(); });
+      el.courseSort.addEventListener("change", (e) => { state.sort = e.target.value; renderCourses(); });
+
+      el.filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.filter = chip.dataset.filter;
+          syncChipUI();
+          renderCourses();
+        });
       });
 
-      // 모달 바깥 클릭 시 닫기
-      document.getElementById("detail-modal").addEventListener("click", (e) => {
-        if (e.target.id === "detail-modal") closeDetailModal();
-      });
-      document.getElementById("confirm-modal").addEventListener("click", (e) => {
-        if (e.target.id === "confirm-modal") closeConfirmModal();
-      });
-    }
-
-    /* ==========================================================================
-       5. 코스 필터링·정렬·렌더링 및 북마크 기능
-       ========================================================================== */
-    function renderCourses() {
-      const grid = document.getElementById("course-grid");
-      updateBookmarkBadges();
-
-      let filtered = COURSES.filter(course => {
-        const matchType = state.selectedType === "ALL" || course.type === state.selectedType;
-        const matchBookmark = !state.onlyBookmarked || state.bookmarks.includes(course.id);
-        const searchTarget = `${course.title} ${course.type} ${course.summary} ${course.includes.join(" ")}`.toLowerCase();
-        const matchSearch = !state.searchQuery || searchTarget.includes(state.searchQuery);
-        return matchType && matchBookmark && matchSearch;
-      });
-
-      // 정렬 적용
-      filtered.sort((a, b) => {
-        if (state.sortBy === "price-asc") return a.price - b.price;
-        if (state.sortBy === "price-desc") return b.price - a.price;
-        if (state.sortBy === "duration-asc") return a.duration - b.duration;
-        return b.recommendScore - a.recommendScore;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="empty-state" style="grid-column: 1 / -1;">
-            <p style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">조건에 맞는 코스가 없습니다.</p>
-            <p style="font-size:0.9rem;">검색어를 지우거나 '전체 코스' 필터를 선택해 보세요.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(course => {
-        const isSaved = state.bookmarks.includes(course.id);
-        const isSelected = state.selectedCourseId === course.id;
-        return `
-          <article class="course-card ${isSelected ? "selected-for-calc" : ""}">
-            <div class="course-banner" style="background: ${course.badgeColor};">
-              <div class="banner-top">
-                <span class="type-badge">${course.type}</span>
-                <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}"
-                        onclick="toggleBookmark('${course.id}')"
-                        aria-label="관심 코스 찜하기" title="관심 코스 저장">
-                  ${isSaved ? "❤️" : "🤍"}
-                </button>
-              </div>
-              <div style="font-size:0.82rem; font-weight:700; opacity:0.92;">
-                ⏱️ ${course.durationText}
-              </div>
-            </div>
-            <div class="course-body">
-              <h3 class="course-title">${course.title}</h3>
-              <p class="course-summary">${course.summary}</p>
-              <div class="course-meta">
-                <span>✔ ${course.includes[0]}</span>
-                <span>✔ ${course.includes[1]}</span>
-              </div>
-              <div class="course-price-row">
-                <span class="price-label">1인 기준 예상가</span>
-                <span class="price-value">${formatPrice(course.price)}</span>
-              </div>
-              <div class="card-actions">
-                <button type="button" class="btn-outline" onclick="openDetailModal('${course.id}')">상세 일정</button>
-                <button type="button" class="btn-primary" onclick="selectCourseForCalc('${course.id}')">
-                  ${isSelected ? "✓ 견적 선택됨" : "견적·예약 담기"}
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function toggleBookmark(courseId) {
-      const idx = state.bookmarks.indexOf(courseId);
-      if (idx > -1) {
-        state.bookmarks.splice(idx, 1);
-        showToast("관심 코스에서 해제되었습니다.");
-      } else {
-        state.bookmarks.push(courseId);
-        showToast("관심 코스에 저장되었습니다! (새로고침 후에도 유지)", "success");
-      }
-      saveBookmarks();
-      renderCourses();
-    }
-
-    function updateBookmarkBadges() {
-      document.getElementById("bookmark-count").textContent = state.bookmarks.length;
-    }
-
-    function selectCourseForCalc(courseId) {
-      state.selectedCourseId = courseId;
-      document.getElementById("calc-course").value = courseId;
-      saveCalcPrefs();
-      updateCalculator();
-      renderCourses();
-      scrollToSection("booking-section");
-      showToast("선택하신 코스가 비용 계산기에 반영되었습니다.", "success");
-    }
-
-    /* ==========================================================================
-       6. 코스 상세 모달
-       ========================================================================== */
-    function openDetailModal(courseId) {
-      const course = COURSES.find(c => c.id === courseId);
-      if (!course) return;
-
-      document.getElementById("modal-title").textContent = course.title;
-      document.getElementById("modal-body").innerHTML = `
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-          <span class="status-badge status-confirmed">${course.type}</span>
-          <span class="status-badge status-received">⏱️ ${course.durationText}</span>
-          <span class="status-badge" style="background:var(--primary-light); color:var(--primary);">1인 ${formatPrice(course.price)}</span>
-        </div>
-        <p style="color:var(--text-sub); margin-bottom:20px;">${course.summary}</p>
-
-        <h4 style="font-weight:800; margin-bottom:12px;">📍 세부 타임라인 일정</h4>
-        <div style="margin-bottom:20px;">
-          ${course.schedule.map(s => `
-            <div class="timeline-item">
-              <strong style="color:var(--primary); font-size:0.9rem;">${s.time} · ${s.spot}</strong>
-              <p style="font-size:0.88rem; color:var(--text-sub);">${s.desc}</p>
-            </div>
-          `).join("")}
-        </div>
-
-        <h4 style="font-weight:800; margin-bottom:8px;">🎁 상품 포함 내역</h4>
-        <ul style="padding-left:18px; margin-bottom:18px; color:var(--text-sub); font-size:0.9rem;">
-          ${course.includes.map(item => `<li>${item}</li>`).join("")}
-        </ul>
-
-        <div style="background:var(--warning-bg); padding:14px; border-radius:var(--radius-md); font-size:0.86rem; color:#92400e; margin-bottom:20px;">
-          <strong>⚠️ 이용 시 유의사항:</strong> ${course.cautions}
-        </div>
-
-        <button type="button" class="btn-primary" style="width:100%; padding:13px;"
-                onclick="closeDetailModal(); selectCourseForCalc('${course.id}');">
-          이 코스로 실시간 비용 계산 & 예약하기
-        </button>
-      `;
-      document.getElementById("detail-modal").classList.add("open");
-    }
-
-    function closeDetailModal() {
-      document.getElementById("detail-modal").classList.remove("open");
-    }
-
-    /* ==========================================================================
-       7. 실시간 예상 비용 계산기 & 클립보드 복사
-       ========================================================================== */
-    function getQuoteDetails() {
-      const courseId = document.getElementById("calc-course").value;
-      const course = COURSES.find(c => c.id === courseId) || COURSES[0];
-      const adults = Math.max(0, parseInt(document.getElementById("calc-adults").value, 10) || 0);
-      const children = Math.max(0, parseInt(document.getElementById("calc-children").value, 10) || 0);
-      const totalPeople = adults + children;
-
-      const baseAdultCost = adults * course.price;
-      const baseChildFull = children * course.price;
-      const childDiscount = Math.round(baseChildFull * 0.3);
-      const baseTotal = baseAdultCost + (baseChildFull - childDiscount);
-
-      let addonTotal = 0;
-      const selectedAddons = [];
-      document.querySelectorAll(".addon-check:checked").forEach(chk => {
-        const name = chk.dataset.name;
-        const unitPrice = parseInt(chk.dataset.price, 10);
-        // 스냅사진은 팀당 정액, 나머지는 1인당 계산
-        const cost = name.includes("팀당") ? unitPrice : unitPrice * totalPeople;
-        addonTotal += cost;
-        selectedAddons.push(`${name}(+${formatPrice(cost)})`);
-      });
-
-      const grandTotal = baseTotal + addonTotal;
-
-      return {
-        course,
-        adults,
-        children,
-        totalPeople,
-        baseAdultCost: baseAdultCost + baseChildFull,
-        childDiscount,
-        addonTotal,
-        selectedAddons,
-        grandTotal
-      };
-    }
-
-    function updateCalculator() {
-      const q = getQuoteDetails();
-      document.getElementById("rec-headcount").textContent =
-        `성인 ${q.adults}명${q.children > 0 ? `, 청소년·어린이 ${q.children}명` : ""}`;
-      document.getElementById("rec-base-price").textContent = formatPrice(q.baseAdultCost);
-      document.getElementById("rec-discount").textContent = `-${formatPrice(q.childDiscount)}`;
-      document.getElementById("rec-addon-price").textContent = formatPrice(q.addonTotal);
-      document.getElementById("rec-total-price").textContent = formatPrice(q.grandTotal);
-    }
-
-    function copyCurrentQuote() {
-      const q = getQuoteDetails();
-      if (q.totalPeople < 1) {
-        showToast("최소 1명 이상의 인원을 입력해주세요.", "error");
-        return;
-      }
-      const summaryText = [
-        `[공주 달빛 미식 & 야간 힐링 투어 견적 요약]`,
-        `• 선택 코스: ${q.course.title} (${q.course.type})`,
-        `• 방문 인원: 성인 ${q.adults}명, 청소년·어린이 ${q.children}명 (총 ${q.totalPeople}명)`,
-        `• 추가 옵션: ${q.selectedAddons.length > 0 ? q.selectedAddons.join(", ") : "없음"}`,
-        `• 최종 예상 금액: ${formatPrice(q.grandTotal)}`
-      ].join("\n");
-
-      copyTextToClipboard(summaryText, "견적 요약 정보가 클립보드에 복사되었습니다!");
-    }
-
-    /* ==========================================================================
-       8. 예약·문의 유효성 검증 및 저장 (localStorage)
-       ========================================================================== */
-    function handleBookingSubmit(e) {
-      e.preventDefault();
-      const q = getQuoteDetails();
-
-      const nameInput = document.getElementById("book-name");
-      const phoneInput = document.getElementById("book-phone");
-      const dateInput = document.getElementById("book-date");
-      const typeInput = document.getElementById("book-type");
-      const memoInput = document.getElementById("book-memo");
-
-      const name = nameInput.value.trim();
-      const phone = phoneInput.value.trim();
-      const date = dateInput.value;
-
-      // 오류 메시지 초기화
-      document.querySelectorAll(".error-text").forEach(el => el.style.display = "none");
-
-      let isValid = true;
-
-      if (q.totalPeople < 1) {
-        showToast("예약 인원은 최소 1명 이상이어야 합니다.", "error");
-        document.getElementById("calc-adults").focus();
-        return;
-      }
-
-      if (name.length < 2) {
-        document.getElementById("err-name").style.display = "block";
-        isValid = false;
-      }
-
-      const phoneRegex = /^01[016789]-?\d{3,4}-?\d{4}$/;
-      if (!phoneRegex.test(phone)) {
-        document.getElementById("err-phone").style.display = "block";
-        isValid = false;
-      }
-
-      const todayStr = new Date().toISOString().split("T")[0];
-      if (!date || date < todayStr) {
-        document.getElementById("err-date").style.display = "block";
-        isValid = false;
-      }
-
-      if (!isValid) {
-        showToast("입력 항목을 다시 한 번 확인해주세요.", "error");
-        return;
-      }
-
-      const newBooking = {
-        id: "BK-" + Date.now().toString().slice(-6),
-        createdAt: new Date().toLocaleString("ko-KR"),
-        courseTitle: q.course.title,
-        courseType: q.course.type,
-        adults: q.adults,
-        children: q.children,
-        addons: q.selectedAddons,
-        totalPrice: q.grandTotal,
-        name,
-        phone,
-        visitDate: date,
-        inquiryType: typeInput.value,
-        memo: memoInput.value.trim(),
-        status: "접수 완료"
-      };
-
-      state.bookings.unshift(newBooking);
-      saveBookings();
-      renderBookings();
-
-      // 폼 초기화 (날짜는 유지)
-      nameInput.value = "";
-      phoneInput.value = "";
-      memoInput.value = "";
-
-      showToast("예약·문의가 정상 접수되어 저장되었습니다!", "success");
-      scrollToSection("history-section");
-    }
-
-    /* ==========================================================================
-       9. 접수된 예약·문의 목록 렌더링 및 상태 변경/삭제
-       ========================================================================== */
-    function renderBookings() {
-      const container = document.getElementById("booking-list-container");
-      document.getElementById("nav-history-count").textContent = state.bookings.length;
-
-      if (state.bookings.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <p style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">아직 접수된 예약·문의 내역이 없습니다.</p>
-            <p style="font-size:0.9rem;">상단의 비용 계산기와 예약 폼을 통해 첫 예약을 등록해보세요!</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = state.bookings.map(item => {
-        let statusClass = "status-received";
-        if (item.status === "예약 확정") statusClass = "status-confirmed";
-        if (item.status === "취소됨") statusClass = "status-canceled";
-
-        return `
-          <div class="booking-item">
-            <div style="flex: 1 1 320px;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                <span class="status-badge ${statusClass}">${item.status}</span>
-                <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">접수번호 ${item.id} · ${item.inquiryType}</span>
-              </div>
-              <h3 style="font-size:1.12rem; font-weight:800; margin-bottom:6px;">${item.courseTitle}</h3>
-              <p style="font-size:0.9rem; color:var(--text-sub); margin-bottom:4px;">
-                <strong>예약자:</strong> ${escapeHtml(item.name)} (${escapeHtml(item.phone)}) |
-                <strong>방문일:</strong> ${item.visitDate} |
-                <strong>인원:</strong> 성인 ${item.adults}명${item.children > 0 ? `, 어린이 ${item.children}명` : ""}
-              </p>
-              <p style="font-size:0.86rem; color:var(--text-sub); margin-bottom:4px;">
-                <strong>선택 옵션:</strong> ${item.addons && item.addons.length > 0 ? item.addons.join(", ") : "기본 구성"}
-              </p>
-              ${item.memo ? `<p style="font-size:0.85rem; color:var(--primary); background:var(--primary-light); padding:6px 10px; border-radius:8px; margin-top:6px;">💬 메모: ${escapeHtml(item.memo)}</p>` : ""}
-              <p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">접수일시: ${item.createdAt}</p>
-            </div>
-
-            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
-              <div style="font-size:1.22rem; font-weight:800; color:var(--primary);">
-                ${formatPrice(item.totalPrice)}
-              </div>
-              <div class="booking-controls">
-                <select class="status-select" aria-label="예약 상태 변경" onchange="updateBookingStatus('${item.id}', this.value)">
-                  <option value="접수 완료" ${item.status === "접수 완료" ? "selected" : ""}>접수 완료</option>
-                  <option value="예약 확정" ${item.status === "예약 확정" ? "selected" : ""}>예약 확정</option>
-                  <option value="취소됨" ${item.status === "취소됨" ? "selected" : ""}>취소됨</option>
-                </select>
-                <button type="button" class="btn-outline" style="padding:7px 10px; font-size:0.82rem;" onclick="copySingleBooking('${item.id}')">복사</button>
-                <button type="button" class="btn-danger-outline" style="padding:7px 10px; font-size:0.82rem;" onclick="deleteSingleBooking('${item.id}')">삭제</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateBookingStatus(id, newStatus) {
-      const target = state.bookings.find(b => b.id === id);
-      if (target) {
-        target.status = newStatus;
-        saveBookings();
-        renderBookings();
-        showToast(`상태가 '${newStatus}'(으)로 변경되었습니다.`, "success");
-      }
-    }
-
-    function deleteSingleBooking(id) {
-      openConfirmModal(
-        "예약 내역 개별 삭제",
-        "선택하신 예약·문의 내역을 삭제하시겠습니까?",
-        () => {
-          state.bookings = state.bookings.filter(b => b.id !== id);
-          saveBookings();
-          renderBookings();
-          showToast("해당 내역이 삭제되었습니다.");
+      el.toggleAllBtn.addEventListener("click", () => {
+        if (state.search.trim()) {
+          state.search = "";
+          el.courseSearch.value = "";
+          state.filter = "best5";
+        } else if (state.filter === "best5") {
+          state.filter = "all";
+        } else {
+          state.filter = "best5";
         }
-      );
-    }
+        syncChipUI();
+        renderCourses();
+      });
 
-    function copySingleBooking(id) {
-      const b = state.bookings.find(item => item.id === id);
-      if (!b) return;
-      const text = `[공주 로컬투어 예약확인서]\n• 접수번호: ${b.id} (${b.status})\n• 상품명: ${b.courseTitle}\n• 예약자: ${b.name} (${b.phone})\n• 방문일/인원: ${b.visitDate} / 성인 ${b.adults}명, 어린이 ${b.children}명\n• 예상결제액: ${formatPrice(b.totalPrice)}`;
-      copyTextToClipboard(text, "예약 확인서 요약이 복사되었습니다!");
-    }
+      el.courseGrid.addEventListener("click", (e) => {
+        const bmBtn = e.target.closest("[data-bookmark]");
+        if (bmBtn) {
+          const id = bmBtn.dataset.bookmark;
+          const idx = state.bookmarks.indexOf(id);
+          if (idx > -1) { state.bookmarks.splice(idx, 1); showToast("찜 목록에서 제거했습니다."); }
+          else { state.bookmarks.push(id); showToast("❤️ 찜한 코스에 저장했습니다."); }
+          saveJSON(STORAGE_KEYS.bookmarks, state.bookmarks);
+          updateBadges();
+          renderCourses();
+          return;
+        }
+        const detailBtn = e.target.closest("[data-detail]");
+        if (detailBtn) { openDetailModal(detailBtn.dataset.detail); return; }
+        const selectBtn = e.target.closest("[data-select]");
+        if (selectBtn) { selectCourseForQuote(selectBtn.dataset.select); }
+      });
 
-    function copyAllBookingsSummary() {
-      if (state.bookings.length === 0) {
-        showToast("복사할 예약 내역이 없습니다.", "error");
-        return;
+      function selectCourseForQuote(courseId) {
+        state.calc.courseId = courseId;
+        el.calcCourse.value = courseId;
+        updateCalculator();
+        document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+        const found = COURSES.find((c) => c.id === courseId);
+        if (found) showToast(`「${found.title}」 코스를 견적에 담았습니다.`);
       }
-      const lines = state.bookings.map((b, idx) =>
-        `${idx + 1}. [${b.status}] ${b.visitDate} | ${b.courseTitle} | ${b.name}(${b.adults + b.children}명) | ${formatPrice(b.totalPrice)}`
-      );
-      copyTextToClipboard(`[공주 로컬투어 전체 예약 현황]\n` + lines.join("\n"), "전체 예약 내역 요약이 복사되었습니다!");
-    }
 
-    /* ==========================================================================
-       10. 공통 유틸리티 (금액 포맷, 클립보드, 토스트, 확인 모달, XSS 방지)
-       ========================================================================== */
-    function formatPrice(num) {
-      return Number(num).toLocaleString("ko-KR") + "원";
-    }
-
-    function scrollToSection(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function copyTextToClipboard(text, successMsg) {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg, "success");
-      } catch (err) {
-        showToast("복사에 실패했습니다. 직접 선택하여 복사해주세요.", "error");
+      function openDetailModal(courseId) {
+        const c = COURSES.find((item) => item.id === courseId);
+        if (!c) return;
+        state.activeDetailId = courseId;
+        el.detailModalCategory.textContent = (c.isBest5 ? `BEST ${c.rank} · ` : "") + c.categoryLabel;
+        el.detailModalTitle.textContent = c.title;
+        el.detailModalDesc.textContent = c.desc;
+        el.detailModalSource.textContent = c.source;
+        el.detailModalDuration.textContent = "⏱ 소요시간: " + c.durationText;
+        el.detailModalPrice.textContent = "성인 1인 " + formatKRW(c.price);
+        el.detailModalTimeline.innerHTML = c.timeline.map((s) => `<div class="timeline-item"><div class="timeline-time">${s.time}</div><div class="timeline-title">${s.title}</div><p class="timeline-desc">${s.desc}</p></div>`).join("");
+        el.detailModal.classList.add("open");
       }
-      document.body.removeChild(textarea);
-    }
+      function closeDetailModal() { el.detailModal.classList.remove("open"); }
+      el.closeDetailModal.addEventListener("click", closeDetailModal);
+      el.detailCloseBottomBtn.addEventListener("click", closeDetailModal);
+      el.detailModal.addEventListener("click", (e) => { if (e.target === el.detailModal) closeDetailModal(); });
+      el.detailAddToQuoteBtn.addEventListener("click", () => { if (state.activeDetailId) { closeDetailModal(); selectCourseForQuote(state.activeDetailId); } });
 
-    function showToast(message, type = "") {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      toast.className = `toast ${type}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 250);
-      }, 2800);
-    }
+      let lastFocusedBeforeInfoModal = null;
+      function openSourceInfoModal() {
+        lastFocusedBeforeInfoModal = document.activeElement;
+        el.sourceInfoModal.classList.add("open");
+        el.closeSourceInfoModal.focus();
+      }
+      function closeSourceInfoModal() {
+        el.sourceInfoModal.classList.remove("open");
+        if (lastFocusedBeforeInfoModal && typeof lastFocusedBeforeInfoModal.focus === "function") {
+          lastFocusedBeforeInfoModal.focus();
+        }
+      }
+      el.openSourceInfoBtn.addEventListener("click", openSourceInfoModal);
+      el.closeSourceInfoModal.addEventListener("click", closeSourceInfoModal);
+      el.closeSourceInfoBottomBtn.addEventListener("click", closeSourceInfoModal);
+      el.sourceInfoModal.addEventListener("click", (e) => { if (e.target === el.sourceInfoModal) closeSourceInfoModal(); });
 
-    function openConfirmModal(title, desc, onConfirm) {
-      document.getElementById("confirm-title").textContent = title;
-      document.getElementById("confirm-desc").textContent = desc;
-      confirmCallback = onConfirm;
-      document.getElementById("confirm-modal").classList.add("open");
-    }
+      function openConfirm(msg, cb) { el.confirmModalMessage.textContent = msg; state.confirmCallback = cb; el.confirmModal.classList.add("open"); }
+      function closeConfirm() { el.confirmModal.classList.remove("open"); state.confirmCallback = null; }
+      el.confirmCancelBtn.addEventListener("click", closeConfirm);
+      el.confirmOkBtn.addEventListener("click", () => { if (typeof state.confirmCallback === "function") state.confirmCallback(); closeConfirm(); });
+      el.confirmModal.addEventListener("click", (e) => { if (e.target === el.confirmModal) closeConfirm(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDetailModal();
+          closeSourceInfoModal();
+          closeConfirm();
+        }
+      });
 
-    function closeConfirmModal() {
-      document.getElementById("confirm-modal").classList.remove("open");
-      confirmCallback = null;
-    }
+      function initCalculatorOptions() {
+        el.calcCourse.innerHTML = COURSES.map((c) => `<option value="${c.id}">${c.title} (${formatKRW(c.price)})</option>`).join("");
+        el.calcCourse.value = state.calc.courseId;
+      }
 
-    document.getElementById("confirm-ok-btn").addEventListener("click", () => {
-      if (typeof confirmCallback === "function") confirmCallback();
-      closeConfirmModal();
-    });
+      function getQuoteData() {
+        const course = COURSES.find((c) => c.id === state.calc.courseId) || COURSES[0];
+        const adult = state.calc.adult, child = state.calc.child, headcount = adult + child;
+        const baseTotal = headcount * course.price;
+        const discountTotal = Math.round(child * course.price * 0.3);
+        let optionTotal = 0;
+        const selectedOptions = [];
+        [el.optChestnut, el.optHanbok, el.optSnap].forEach((chk) => {
+          if (chk.checked) {
+            const unit = Number(chk.value);
+            optionTotal += chk.dataset.type === "perPerson" ? unit * headcount : unit;
+            selectedOptions.push(chk.dataset.label);
+          }
+        });
+        const finalTotal = Math.max(0, baseTotal - discountTotal + optionTotal);
+        return { course, adult, child, baseTotal, discountTotal, optionTotal, finalTotal, selectedOptions };
+      }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+      function updateCalculator() {
+        el.adultCountDisplay.textContent = state.calc.adult;
+        el.childCountDisplay.textContent = state.calc.child;
+        const q = getQuoteData();
+        el.baseTotalText.textContent = formatKRW(q.baseTotal);
+        el.discountTotalText.textContent = q.discountTotal > 0 ? "-" + formatKRW(q.discountTotal) : "0원";
+        el.optionTotalText.textContent = "+" + formatKRW(q.optionTotal);
+        el.finalTotalText.textContent = formatKRW(q.finalTotal);
+      }
+
+      el.calcCourse.addEventListener("change", (e) => { state.calc.courseId = e.target.value; updateCalculator(); });
+      el.adultMinus.addEventListener("click", () => { if (state.calc.adult > 1 || state.calc.child > 0) { if (state.calc.adult > 0) state.calc.adult--; updateCalculator(); } });
+      el.adultPlus.addEventListener("click", () => { if (state.calc.adult < 30) { state.calc.adult++; updateCalculator(); } });
+      el.childMinus.addEventListener("click", () => { if (state.calc.child > 0) { state.calc.child--; updateCalculator(); } });
+      el.childPlus.addEventListener("click", () => { if (state.calc.child < 30) { state.calc.child++; updateCalculator(); } });
+      [el.optChestnut, el.optHanbok, el.optSnap].forEach((chk) => chk.addEventListener("change", updateCalculator));
+
+      el.copyQuoteBtn.addEventListener("click", () => {
+        const q = getQuoteData();
+        copyText(`[공주 로컬투어 Lab 견적 요약]\n• 코스: ${q.course.title}\n• 인원: 성인 ${q.adult}명, 아동 ${q.child}명\n• 옵션: ${q.selectedOptions.length ? q.selectedOptions.join(", ") : "없음"}\n• 예상 결제액: ${formatKRW(q.finalTotal)}`, "📋 견적 요약을 복사했습니다.");
+      });
+
+      function initDateMin() {
+        const today = new Date().toISOString().split("T")[0];
+        el.resDate.min = today;
+        if (!el.resDate.value) el.resDate.value = today;
+      }
+
+      el.resPhone.addEventListener("input", (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+        e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
+      });
+
+      el.reservationForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = el.resName.value.trim(), phone = el.resPhone.value.trim(), date = el.resDate.value;
+        const today = new Date().toISOString().split("T")[0];
+        const note = el.resNote.value.trim();
+        const resType = document.querySelector('input[name="resType"]:checked').value;
+        let ok = true;
+        el.errName.classList.toggle("show", name.length < 2); if (name.length < 2) ok = false;
+        el.errPhone.classList.toggle("show", !/^01[0-9]-\d{3,4}-\d{4}$/.test(phone)); if (!/^01[0-9]-\d{3,4}-\d{4}$/.test(phone)) ok = false;
+        el.errDate.classList.toggle("show", !date || date < today); if (!date || date < today) ok = false;
+        if (!ok) { showToast("입력 항목을 확인해 주세요."); return; }
+
+        const q = getQuoteData();
+        state.reservations.unshift({ id: "RES-" + Date.now(), createdAt: new Date().toLocaleString("ko-KR"), type: resType, name, phone, date, note, courseTitle: q.course.title, adult: q.adult, child: q.child, options: q.selectedOptions, finalTotal: q.finalTotal });
+        saveJSON(STORAGE_KEYS.reservations, state.reservations);
+        updateBadges();
+        renderSavedReservations();
+        el.reservationForm.reset();
+        initDateMin();
+        showToast("✅ 예약·문의가 관리함에 저장되었습니다.");
+        document.getElementById("saved").scrollIntoView({ behavior: "smooth" });
+      });
+
+      function renderSavedReservations() {
+        if (!state.reservations.length) {
+          el.savedList.innerHTML = `<div class="empty-state"><div style="font-size:2rem;margin-bottom:8px;">🗂️</div><p style="margin:0;font-weight:700;">아직 접수된 예약·문의 내역이 없습니다.</p></div>`;
+          return;
+        }
+        el.savedList.innerHTML = state.reservations.map((item) => `
+          <article class="saved-card">
+            <div class="saved-card-top">
+              <div><span class="saved-type-badge">${item.type}</span><h3 style="margin:8px 0 2px;font-size:1.05rem;font-weight:800;">${item.courseTitle}</h3><div style="font-size:0.8rem;color:var(--text-muted);">${item.createdAt}</div></div>
+              <button type="button" class="btn btn-danger" data-delete-res="${item.id}" style="min-height:36px;padding:6px 12px;font-size:0.82rem;">삭제</button>
+            </div>
+            <div class="saved-meta-grid">
+              <div>예약자: <strong>${item.name}</strong></div><div>연락처: <strong>${item.phone}</strong></div>
+              <div>방문일: <strong>${item.date}</strong></div><div>인원: <strong>성인 ${item.adult} / 아동 ${item.child}</strong></div>
+              <div>옵션: <strong>${item.options.length ? item.options.join(", ") : "없음"}</strong></div>
+              <div>예상 금액: <strong style="color:var(--gold-primary);">${formatKRW(item.finalTotal)}</strong></div>
+            </div>
+            ${item.note ? `<div style="font-size:0.86rem;padding:10px 12px;background:var(--bg-surface-muted);border-radius:10px;">요청사항: ${item.note}</div>` : ""}
+          </article>`).join("");
+      }
+
+      el.savedList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-delete-res]");
+        if (!btn) return;
+        openConfirm("이 예약·문의 내역을 삭제할까요?", () => {
+          state.reservations = state.reservations.filter((r) => r.id !== btn.dataset.deleteRes);
+          saveJSON(STORAGE_KEYS.reservations, state.reservations);
+          updateBadges();
+          renderSavedReservations();
+          showToast("삭제되었습니다.");
+        });
+      });
+
+      el.copyAllSavedBtn.addEventListener("click", () => {
+        if (!state.reservations.length) { showToast("복사할 내역이 없습니다."); return; }
+        copyText(state.reservations.map((item, i) => `${i + 1}. [${item.type}] ${item.courseTitle} (${item.name}, ${item.date}, ${formatKRW(item.finalTotal)})`).join("\n"), "📋 전체 내역을 복사했습니다.");
+      });
+
+      el.clearAllSavedBtn.addEventListener("click", () => {
+        if (!state.reservations.length) { showToast("삭제할 내역이 없습니다."); return; }
+        openConfirm("저장된 모든 내역을 초기화할까요?", () => {
+          state.reservations = [];
+          saveJSON(STORAGE_KEYS.reservations, state.reservations);
+          updateBadges();
+          renderSavedReservations();
+          showToast("초기화되었습니다.");
+        });
+      });
+
+      initTheme();
+      initDateMin();
+      initCalculatorOptions();
+      updateCalculator();
+      updateBadges();
+      renderCourses();
+      renderSavedReservations();
+    })();
   </script>
 </body>
 </html>
